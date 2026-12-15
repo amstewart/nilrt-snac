@@ -32,7 +32,16 @@ make all
 
 ## Testing
 
-The nilrt-snac project has integration tests implemented in pytest. The integration tests are only valid to run after installing the project to a system. They can be invoked by calling `make installcheck`, or invoking `pytest` against the tests directly.
+The nilrt-snac project has unit tests and integration tests, both implemented in pytest.
+
+The unit tests (`tests/unit`) run from the source tree, on any system, without installing the project.
+Run them with `make check`.
+
+```bash
+make check
+```
+
+The integration tests (`tests/integration`) are only valid to run after installing the project to a system. They can be invoked by calling `make installcheck`, or invoking `pytest` against the tests directly.
 
 ```bash
 make install

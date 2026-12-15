@@ -69,9 +69,14 @@ src/nilrt-snac-conflicts/nilrt-snac-conflicts.ipk :
 # PHONY TARGETS #
 #################
 
-.PHONY : all clean dist install installcheck mkinstalldirs uninstall
+.PHONY : all check clean dist install installcheck mkinstalldirs uninstall
 
 all : src/nilrt-snac-conflicts/nilrt-snac-conflicts.ipk
+
+
+check :
+	# Don't write caches into the source tree, or `make install` would ship them.
+	PYTHONDONTWRITEBYTECODE=1 $(PYTEST) -p no:cacheprovider -v tests/unit
 
 
 clean :
