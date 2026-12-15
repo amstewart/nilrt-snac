@@ -133,31 +133,55 @@ def _check_core_services_not_public() -> bool:
     return valid
 
 
+def _allows_tcp_port(port_specs: list, port: int) -> bool:
+    """Returns whether firewalld port specs such as '80/tcp' or '1-1024/tcp'
+    include the given TCP port.
+    """
+    for spec in port_specs:
+        ports, _, protocol = spec.partition("/")
+        if protocol != "tcp":
+            continue
+        low, _, high = ports.partition("-")
+        try:
+            if int(low) <= port <= int(high or low):
+                return True
+        except ValueError:
+            continue
+    return False
+
+
 def _check_http_egress_blocked() -> bool:
-    """Verifies that no outbound SNAC policy allows unencrypted HTTP."""
+    """Verifies that no outbound SNAC policy allows unencrypted HTTP, either as
+    the http service or as a port that includes 80/tcp.
+    """
     valid = True
     for view, option in _firewall_views():
         for policy in HTTPS_ONLY_POLICIES:
-            command = " ".join(["firewall-cmd", *option, f"--policy={policy}", "--list-services"])
-            status, output = subprocess.getstatusoutput(command)
-            if status != 0:
-                logger.error(f"ERROR: could not list --policy={policy} services ({view}): {output}")
+            info = _policy_info(option, policy)
+            if info is None:
+                logger.error(f"ERROR: could not query --policy={policy} ({view})")
                 valid = False
                 continue
-            if "http" in output.split():
+            if "http" in info.get("services", []):
                 logger.error(
                     f"ERROR: --policy={policy} service http ({view}): expected no, "
                     "observed yes (re-run nilrt-snac configure)"
                 )
                 valid = False
+            if _allows_tcp_port(info.get("ports", []), 80):
+                logger.error(
+                    f"ERROR: --policy={policy} port 80/tcp ({view}): expected no, "
+                    f"observed yes in ports {' '.join(info['ports'])} (re-run nilrt-snac configure)"
+                )
+                valid = False
     return valid
 
 
-def _policy_info(option: list) -> dict:
-    """Returns the ni-dropins policy settings from 'firewall-cmd --info-policy'
-    as a dict of lists, or None if firewalld does not know the policy.
+def _policy_info(option: list, policy: str = DROPINS_POLICY) -> dict:
+    """Returns a policy's settings from 'firewall-cmd --info-policy' as a dict
+    of lists, or None if firewalld does not know the policy.
     """
-    command = " ".join(["firewall-cmd", *option, f"--info-policy={DROPINS_POLICY}"])
+    command = " ".join(["firewall-cmd", *option, f"--info-policy={policy}"])
     status, output = subprocess.getstatusoutput(command)
     if status != 0:
         return None
