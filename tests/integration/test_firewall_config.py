@@ -185,6 +185,20 @@ def test_configure_applies_dropins_after_reload():
     )
 
 
+@pytest.mark.parametrize("policy", ["public-out", "work-out"])
+def test_configure_allows_only_https_web_egress(policy):
+    events = _configure_recording_order()
+
+    policy_args = [
+        arg
+        for kind, args in events
+        if kind == "offline" and args[0] == f"--policy={policy}"
+        for arg in args[1:]
+    ]
+    assert "--add-service=https" in policy_args
+    assert "--add-service=http" not in policy_args
+
+
 def test_configure_warns_when_dropins_apply_fails(caplog):
     caplog.set_level(logging.WARNING, logger="nilrt_snac")
 
@@ -373,3 +387,85 @@ def test_check_core_services_not_public_only_permanent_when_firewalld_stopped():
     result, commands = _check_core_services_with(runtime="http", running=False)
     assert result
     assert commands == ["firewall-cmd --permanent --zone=public --list-services"]
+
+
+GOOD_EGRESS = ("dns https", "")
+
+
+def _check_http_egress_with(permanent=GOOD_EGRESS, runtime=GOOD_EGRESS, running=True):
+    """Runs _check_http_egress_blocked() with every policy reporting the given
+    (services, ports); None makes that configuration's query fail.
+    """
+    commands = []
+
+    def getstatusoutput(cmd):
+        commands.append(cmd)
+        setting = permanent if "--permanent" in cmd else runtime
+        if setting is None:
+            return 1, "Error: INVALID_POLICY"
+        services, ports = setting
+        policy = cmd.rpartition("--info-policy=")[2]
+        return 0, (
+            f"{policy} (active)\n"
+            "  priority: -1\n"
+            "  target: REJECT\n"
+            f"  services: {services}\n"
+            f"  ports: {ports}\n"
+            "  rich rules: \n"
+        )
+
+    with (
+        patch.object(_firewall_config.subprocess, "getstatusoutput", side_effect=getstatusoutput),
+        patch.object(_firewall_config, "_firewalld_is_running", return_value=running),
+    ):
+        result = _firewall_config._check_http_egress_blocked()
+    return result, commands
+
+
+def test_check_http_egress_blocked_passes_on_https_only():
+    result, commands = _check_http_egress_with()
+    assert result
+    assert commands == [
+        "firewall-cmd --permanent --info-policy=public-out",
+        "firewall-cmd --permanent --info-policy=work-out",
+        "firewall-cmd --info-policy=public-out",
+        "firewall-cmd --info-policy=work-out",
+    ]
+
+
+@pytest.mark.parametrize("view", ["permanent", "runtime"])
+def test_check_http_egress_blocked_fails_when_http_service_allowed(view, caplog):
+    result, _ = _check_http_egress_with(**{view: ("dns http https", "")})
+    assert not result
+    for policy in _firewall_config.HTTPS_ONLY_POLICIES:
+        assert any(f"--policy={policy} service http ({view}):" in m for m in caplog.messages)
+    other = "runtime" if view == "permanent" else "permanent"
+    assert not any(f"({other})" in m for m in caplog.messages)
+
+
+@pytest.mark.parametrize("view", ["permanent", "runtime"])
+@pytest.mark.parametrize("ports", ["80/tcp", "8080/tcp 80/tcp", "1-1024/tcp", "79-80/tcp"])
+def test_check_http_egress_blocked_fails_when_port_80_allowed(view, ports, caplog):
+    result, _ = _check_http_egress_with(**{view: ("dns https", ports)})
+    assert not result
+    for policy in _firewall_config.HTTPS_ONLY_POLICIES:
+        assert any(f"--policy={policy} port 80/tcp ({view}):" in m for m in caplog.messages)
+
+
+@pytest.mark.parametrize("ports", ["80/udp", "8080/tcp", "81-100/tcp", "1-79/tcp", "443/tcp"])
+def test_check_http_egress_blocked_passes_when_ports_exclude_80_tcp(ports):
+    result, _ = _check_http_egress_with(permanent=("dns https", ports), runtime=("dns https", ports))
+    assert result
+
+
+@pytest.mark.parametrize("view", ["permanent", "runtime"])
+def test_check_http_egress_blocked_fails_when_query_fails(view, caplog):
+    result, _ = _check_http_egress_with(**{view: None})
+    assert not result
+    assert f"ERROR: could not query --policy=public-out ({view})" in caplog.messages
+
+
+def test_check_http_egress_blocked_only_permanent_when_firewalld_stopped():
+    result, commands = _check_http_egress_with(runtime=("http", "80/tcp"), running=False)
+    assert result
+    assert all("--permanent" in command for command in commands)
