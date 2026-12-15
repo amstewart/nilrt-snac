@@ -83,7 +83,7 @@ make clean
 
 `VERSION` comes from `git describe`, so the build needs tags in the clone.
 
-Run the mock-based tests on a development machine:
+Run the mock-based tests on a development machine, as a normal user:
 
 ```bash
 python3 -m pytest tests/integration \
@@ -92,7 +92,8 @@ python3 -m pytest tests/integration \
 ```
 
 [pytest.ini](tests/integration/pytest.ini) puts the repo root on `sys.path`.
-The ignored files need an installed NILRT target, and the `test_logging.py` tests that write to `/var/log` skip unless run as root.
+The ignored files need an installed NILRT target.
+So do the `test_logging.py` tests that run the CLI: they skip as a normal user, but fail if run as root from a checkout.
 On a target, run the full suite with `make install && make installcheck`.
 
 * Add or update tests in `tests/integration/` for every behavior change and bug fix.
