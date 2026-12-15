@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+### Changed
+
+* ``nilrt-snac configure`` and ``nilrt-snac verify`` now check ``/etc/os-release`` and refuse to run, with exit code 128, unless the system is NI Linux RT 12.x. Previously they only checked that the system was NILRT, of any version. The check also runs with ``--dry-run``. Pass the new ``--force`` option to run on an unsupported OS anyway. (#101)
+
+
 ### Fixed
 
 * ``nilrt-snac configure`` no longer appends a duplicate ``ARGS_wglv0`` block to ``/etc/ifplugd/ifplugd.conf`` on every run, and collapses duplicates left by earlier versions. (#94)
