@@ -1,5 +1,6 @@
 import os
 import pathlib
+import re
 import subprocess
 from typing import Optional, Tuple
 
@@ -22,10 +23,11 @@ def _format_version(version: Tuple[int, ...]) -> str:
 
 
 def _parse_version(version: str) -> Optional[Tuple[int, ...]]:
-    try:
-        parts = tuple(int(part) for part in version.split("."))
-    except ValueError:
+    # int() also accepts signs, underscores, whitespace and non-ASCII digits,
+    # so match the expected format first, to fail closed on anything else.
+    if not re.fullmatch(r"[0-9]+(\.[0-9]+)*", version):
         return None
+    parts = tuple(int(part) for part in version.split("."))
     # Pad so that, e.g., "12" compares equal to (12, 0).
     return parts + (0,) * (len(MIN_OS_VERSION) - len(parts))
 

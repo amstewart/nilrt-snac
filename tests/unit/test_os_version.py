@@ -61,7 +61,14 @@ def test_supported_version_passes(os_release, version_id):
     _check_os_supported()
 
 
-@pytest.mark.parametrize("version_id", ["11.7", "11", "13", "13.0", "13.1", "12.0rc1", ""])
+@pytest.mark.parametrize(
+    "version_id",
+    [
+        "11.7", "11", "13", "13.0", "13.1", "12.0rc1", "",
+        # Malformed versions, including ones that int() would accept.
+        "12.1_0", "12.1.-1", "12.+1", "+12.0", "12.\u0661", "12..0", "12.0.",
+    ],
+)
 def test_unsupported_version_fails(os_release, version_id):
     os_release(_nilrt_os_release(version_id))
     with pytest.raises(SNACError, match="Unsupported distribution") as e:
