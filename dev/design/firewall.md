@@ -47,9 +47,9 @@ supported product is onboarded, the tunnel and SNAC's legacy port list can be re
 | Policy | Direction | Target | Allowed |
 |---|---|---|---|
 | `public-in` | `public` → HOST | CONTINUE | icmp, ssh, wireguard |
-| `public-out` | HOST → `public` | REJECT | icmp, dhcp, dhcpv6, dns, ntp, http, https, wireguard |
+| `public-out` | HOST → `public` | REJECT | icmp, dhcp, dhcpv6, dns, ntp, https, wireguard |
 | `work-in` | `work` → HOST | CONTINUE | icmp, ssh, mdns, **legacy NI list**: ni-labview-realtime, ni-labview-viserver, ni-logos-xt, ni-mxs, ni-orb-rpc-server, ni-service-locator, 55184/tcp |
-| `work-out` | HOST → `work` | REJECT | icmp, ssh, http, https, syslog, ni-logos-xt, amqp, salt-master |
+| `work-out` | HOST → `work` | REJECT | icmp, ssh, https, syslog, ni-logos-xt, amqp, salt-master |
 
 After configure, the `public` and `work` zones each contain only `ssh` and `dhcpv6-client`.
 Everything NI-specific is reachable only through `work-in`, which means only through the tunnel.
@@ -57,6 +57,10 @@ Everything NI-specific is reachable only through `work-in`, which means only thr
 Inbound http/https (80/443) is rejected on both paths. This is intentional:
 * Web-Based Configuration is being retired and is not supported under SNAC.
 * Hardware Manager workflows have moved to SSH (22).
+
+Outbound http (80) is rejected on both paths too. The NI Linux RT package feeds use HTTPS, so opkg
+needs only `https` (AB#4007914). `verify` fails if `public-out` or `work-out` allows `http`, in
+either the permanent or the runtime configuration.
 
 ### The NI firewall drop-in contract (meta-nilrt)
 
