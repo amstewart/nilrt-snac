@@ -123,6 +123,7 @@ def test_verify_fails_when_firewall_is_disabled():
         patch.object(_firewall_config, "_check_service_info", return_value=True),
         patch.object(_firewall_config, "_check_dropins", return_value=True),
         patch.object(_firewall_config, "_check_core_services_not_public", return_value=True),
+        patch.object(_firewall_config, "_check_http_egress_blocked", return_value=True),
     ):
         assert not config.verify(argparse.Namespace())
 
@@ -142,6 +143,7 @@ def test_verify_fails_without_raising_when_firewalld_not_running(caplog):
         patch.object(_firewall_config, "_check_service_info", return_value=True),
         patch.object(_firewall_config, "_check_dropins", return_value=True),
         patch.object(_firewall_config, "_check_core_services_not_public", return_value=True),
+        patch.object(_firewall_config, "_check_http_egress_blocked", return_value=True),
     ):
         assert not config.verify(argparse.Namespace())
 
@@ -371,4 +373,3 @@ def test_check_core_services_not_public_only_permanent_when_firewalld_stopped():
     result, commands = _check_core_services_with(runtime="http", running=False)
     assert result
     assert commands == ["firewall-cmd --permanent --zone=public --list-services"]
-

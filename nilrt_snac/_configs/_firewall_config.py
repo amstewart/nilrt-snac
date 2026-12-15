@@ -20,6 +20,9 @@ DROPINS_INGRESS_ZONES = {"public", "work"}
 # "public" whenever the package is installed or upgraded.
 CORE_NI_SERVICES = ["ni-service-locator", "ni-mxs", "ni-logos-xt", "http", "https", "mdns"]
 
+# Outbound policies that must not allow unencrypted HTTP.
+HTTPS_ONLY_POLICIES = ["public-out", "work-out"]
+
 
 def _cmd(*args: str):
     "Syntactic sugar for firewall-cmd -q."
@@ -124,6 +127,26 @@ def _check_core_services_not_public() -> bool:
             if service in enabled:
                 logger.error(
                     f"ERROR: --zone=public service {service} ({view}): expected no, "
+                    "observed yes (re-run nilrt-snac configure)"
+                )
+                valid = False
+    return valid
+
+
+def _check_http_egress_blocked() -> bool:
+    """Verifies that no outbound SNAC policy allows unencrypted HTTP."""
+    valid = True
+    for view, option in _firewall_views():
+        for policy in HTTPS_ONLY_POLICIES:
+            command = " ".join(["firewall-cmd", *option, f"--policy={policy}", "--list-services"])
+            status, output = subprocess.getstatusoutput(command)
+            if status != 0:
+                logger.error(f"ERROR: could not list --policy={policy} services ({view}): {output}")
+                valid = False
+                continue
+            if "http" in output.split():
+                logger.error(
+                    f"ERROR: --policy={policy} service http ({view}): expected no, "
                     "observed yes (re-run nilrt-snac configure)"
                 )
                 valid = False
@@ -260,7 +283,6 @@ class _FirewallConfig(_BaseConfig):
         _offlinecmd(
             "--policy=work-out",
             "--add-service=ssh",
-            "--add-service=http",
             "--add-service=https",
             "--add-service=syslog",
             "--add-service=ni-logos-xt",
@@ -287,7 +309,6 @@ class _FirewallConfig(_BaseConfig):
             "--policy=public-out",
             "--add-service=dhcp",
             "--add-service=dhcpv6",
-            "--add-service=http",
             "--add-service=https",
             "--add-service=wireguard",
             "--add-service=dns",
@@ -380,6 +401,7 @@ class _FirewallConfig(_BaseConfig):
                 _check_service_info("ni-orb-rpc-server", "--get-ports", "43973/tcp"),
                 _check_dropins(),
                 _check_core_services_not_public(),
+                _check_http_egress_blocked(),
             ]
         )
 

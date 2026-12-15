@@ -8,6 +8,7 @@ The NILRT SNAC configuration tool is a utility that helps system administrators 
 This tool...
 * only works in runmode. It will refuse to run from safemode.
 * requires a network connection to the NI IPK feeds server, or access to an offline feeds server.
+  Network feeds must be served over HTTPS; the SNAC firewall blocks outbound HTTP.
 * can only be run as root.
 
 
