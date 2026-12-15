@@ -1,9 +1,13 @@
 import grp
 import os
 import pathlib
+import shlex
 import stat
+from typing import Dict, Optional
 
 from nilrt_snac._logging import run_with_logging
+
+OS_RELEASE_PATH = pathlib.Path("/etc/os-release")
 
 
 def _check_group_ownership(path: str, group: str) -> bool:
@@ -34,13 +38,35 @@ def _cmd(*args: str):
     run_with_logging(*args, check=True)
 
 
-def get_distro():
-    try:
-        os_release = pathlib.Path("/etc/os-release")
-        if os_release.exists():
-            with open(os_release, "r") as f:
-                for line in f:
-                    if line.startswith("ID="):
-                        return line.split("=")[1].strip()
-    except NameError:
-        return None
+def read_os_release(path: Optional[pathlib.Path] = None) -> Dict[str, str]:
+    """Parse an os-release(5) file into a dict.
+
+    Args:
+        path: The file to read. Defaults to /etc/os-release.
+
+    Returns:
+        The file's fields, with shell quoting removed, or an empty dict if the
+        file does not exist.
+    """
+    if path is None:
+        path = OS_RELEASE_PATH
+    fields: Dict[str, str] = {}
+    if not path.exists():
+        return fields
+    with open(path, "r") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            try:
+                tokens = shlex.split(value)
+            except ValueError:
+                continue
+            fields[key.strip()] = tokens[0] if tokens else ""
+    return fields
+
+
+def get_distro() -> Optional[str]:
+    """Return the ID field of /etc/os-release, or None if it is not set."""
+    return read_os_release().get("ID")
