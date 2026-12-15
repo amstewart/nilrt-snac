@@ -63,7 +63,9 @@ def read_os_release(path: Optional[pathlib.Path] = None) -> Dict[str, str]:
                 tokens = shlex.split(value)
             except ValueError:
                 continue
-            fields[key.strip()] = tokens[0] if tokens else ""
+            # An unquoted value with spaces is invalid; keep all of it rather than the first
+            # word, so that a check on it fails instead of seeing a truncated value.
+            fields[key.strip()] = " ".join(tokens)
     return fields
 
 

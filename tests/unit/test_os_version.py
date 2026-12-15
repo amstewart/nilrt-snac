@@ -49,6 +49,14 @@ def test_read_os_release_strips_quotes(os_release):
     assert _common.get_distro() == "nilrt"
 
 
+def test_read_os_release_keeps_unquoted_words(os_release):
+    os_release("VERSION_ID=12.0 rc1\nEMPTY=\nQUOTED_EMPTY=\"\"\n")
+    fields = _common.read_os_release()
+    assert fields["VERSION_ID"] == "12.0 rc1"
+    assert fields["EMPTY"] == ""
+    assert fields["QUOTED_EMPTY"] == ""
+
+
 def test_read_os_release_missing_file(tmp_path):
     with patch.object(_common, "OS_RELEASE_PATH", tmp_path / "missing"):
         assert _common.read_os_release() == {}
@@ -66,7 +74,7 @@ def test_supported_version_passes(os_release, version_id):
     [
         "11.7", "11", "13", "13.0", "13.1", "12.0rc1", "",
         # Malformed versions, including ones that int() would accept.
-        "12.1_0", "12.1.-1", "12.+1", "+12.0", "12.\u0661", "12..0", "12.0.",
+        "12.1_0", "12.1.-1", "12.0 rc1", "12.+1", "+12.0", "12.\u0661", "12..0", "12.0.",
     ],
 )
 def test_unsupported_version_fails(os_release, version_id):
