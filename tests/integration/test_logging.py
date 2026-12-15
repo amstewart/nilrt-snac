@@ -414,7 +414,7 @@ def test_main_logs_invocation_and_exit_code(tmp_log_dir, monkeypatch):
 
     monkeypatch.setattr(snac_main, "CONFIGS", [_FailingConfig()])
     monkeypatch.setattr(snac_main, "_get_enabled_modules", lambda: {})
-    monkeypatch.setattr(snac_main, "verify_prereqs", lambda: None)
+    monkeypatch.setattr(snac_main, "verify_prereqs", lambda **kwargs: None)
 
     # Remove pytest's handlers, so that main()'s logging.basicConfig() installs
     # the nilrt-snac handler and format.

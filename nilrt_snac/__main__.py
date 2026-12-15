@@ -115,6 +115,14 @@ def _verify(args: argparse.Namespace) -> int:
     return Errors.EX_OK
 
 
+def _add_force_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Run even if the OS is not a supported NI Linux RT version. This is unsafe.",
+    )
+
+
 def _parse_args(argv: List[str]) -> argparse.Namespace:
     """Top level entry point for the command line interface."""
     parser = argparse.ArgumentParser(
@@ -142,6 +150,7 @@ def _parse_args(argv: List[str]) -> argparse.Namespace:
         action="store_true",
         help="Disable automatic logging to /var/log/nilrt-snac",
     )
+    _add_force_argument(configure_parser)
     configure_parser.set_defaults(func=_configure)
 
     verify_parser = subparsers.add_parser("verify", help="Verify SNAC mode configured correctly")
@@ -150,6 +159,7 @@ def _parse_args(argv: List[str]) -> argparse.Namespace:
         action="store_true",
         help="Enable logging to /var/log/nilrt-snac (disabled by default for verify)",
     )
+    _add_force_argument(verify_parser)
     verify_parser.set_defaults(func=_verify)
 
     debug_group = parser.add_argument_group("Debug")
@@ -222,8 +232,7 @@ def main(  # noqa: D103 - Missing docstring in public function (auto-generated n
         logger.debug("nilrt-snac %s", __version__)
         logger.debug("Arguments: %s", args)
         try:
-            if not args.dry_run:
-                verify_prereqs()
+            verify_prereqs(dry_run=args.dry_run, force=args.force)
             ret_val = args.func(args)
         except SNACError as e:
             logger.error(e)

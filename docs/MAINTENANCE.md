@@ -28,6 +28,7 @@ This process should only be performed by a repo maintainer.
 	```
 3. Review PRs since the last release. Ensure that all notable changes are represented in the CHANGELOG.
 	1. Commit any CHANGELOG updates.
+	2. Check that `MIN_OS_VERSION` and `MAX_OS_VERSION` in `nilrt_snac/_pre_reqs.py` cover the NILRT versions this release supports.
 4. Tag and sign the HEAD.
 	```bash
 	git tag --sign v${major}.${minor}.${patch}

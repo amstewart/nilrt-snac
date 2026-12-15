@@ -24,9 +24,9 @@ def test_opkg_binary():
 
 
 def test_supported_distro():
-	"""This package only works on NI LinuxRT runmode."""
-	nilrt_snac._pre_reqs._check_nilrt()    # assert no raise
-	nilrt_snac._pre_reqs._check_runmode()  # assert no raise
+	"""This package only works on supported NI LinuxRT versions, in runmode."""
+	nilrt_snac._pre_reqs._check_os_supported()  # assert no raise
+	nilrt_snac._pre_reqs._check_runmode()       # assert no raise
 
 
 def test_wireguard_conf():

@@ -1,12 +1,34 @@
 import os
 import pathlib
 import subprocess
+from typing import Optional, Tuple
 
-from nilrt_snac._common import get_distro
+from nilrt_snac._common import read_os_release
 from nilrt_snac._logging import run_with_logging
 from nilrt_snac.opkg import opkg_helper
 
 from nilrt_snac import Errors, SNACError, logger
+
+# SNAC changes the system based on assumptions about the state of a specific
+# OS release, so only run on these versions unless the user passes --force.
+SUPPORTED_OS_ID = "nilrt"
+SUPPORTED_OS_NAME = "NI Linux RT"
+MIN_OS_VERSION = (12, 0)  # inclusive
+MAX_OS_VERSION = (13, 0)  # exclusive
+
+
+def _format_version(version: Tuple[int, ...]) -> str:
+    return ".".join(str(v) for v in version)
+
+
+def _parse_version(version: str) -> Optional[Tuple[int, ...]]:
+    try:
+        parts = tuple(int(part) for part in version.split("."))
+    except ValueError:
+        return None
+    # Pad so that, e.g., "12" compares equal to (12, 0).
+    return parts + (0,) * (len(MIN_OS_VERSION) - len(parts))
+
 
 # Check that the effective UID of this bash script is root (UID 0)
 def _check_euid_root():
@@ -21,13 +43,39 @@ def _check_runmode():
         raise SNACError("This script cannot be run in safe mode.", Errors.EX_BAD_ENVIRONMENT)
 
 
-# Check that the script is running on NI LinuxRT
-def _check_nilrt():
-    if get_distro() != "nilrt":
-        raise SNACError("This script must be run on a NILRT system.", Errors.EX_BAD_ENVIRONMENT)
+# Check that the script is running on a supported version of NI LinuxRT
+def _check_os_supported(force: bool = False):
+    os_release = read_os_release()
+    os_id = os_release.get("ID", "")
+    version_id = os_release.get("VERSION_ID", "")
+    version = _parse_version(version_id)
+
+    if (
+        os_id == SUPPORTED_OS_ID
+        and version is not None
+        and MIN_OS_VERSION <= version < MAX_OS_VERSION
+    ):
+        return
+
+    os_name = os_release.get("PRETTY_NAME") or f"{os_id or 'unknown'} {version_id}".strip()
+    message = (
+        f"Unsupported distribution: {os_name}. "
+        f"This version of nilrt-snac supports {SUPPORTED_OS_NAME} "
+        f">= {_format_version(MIN_OS_VERSION)} and < {_format_version(MAX_OS_VERSION)}."
+    )
+    if force:
+        logger.warning(f"{message} Continuing anyway because --force was given.")
+        return
+    raise SNACError(
+        f"{message} Running on an unsupported OS is unsafe; use --force to override.",
+        Errors.EX_BAD_ENVIRONMENT,
+    )
 
 
-def verify_prereqs():  # noqa: D103 - Missing docstring in public function (auto-generated noqa)
-    _check_euid_root()
-    _check_runmode()
-    _check_nilrt()
+def verify_prereqs(  # noqa: D103 - Missing docstring in public function (auto-generated noqa)
+    dry_run: bool = False, force: bool = False
+):
+    if not dry_run:
+        _check_euid_root()
+        _check_runmode()
+    _check_os_supported(force)
