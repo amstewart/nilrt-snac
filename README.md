@@ -8,7 +8,8 @@ The NILRT SNAC configuration tool is a utility that helps system administrators 
 This tool...
 * only works in runmode. It will refuse to run from safemode.
 * requires a network connection to the NI IPK feeds server, or access to an offline feeds server.
-  Network feeds must be served over HTTPS; the SNAC firewall blocks outbound HTTP.
+  Feeds on other hosts must be served over HTTPS, because the SNAC firewall blocks outbound HTTP.
+  Offline feeds that NI Hardware Manager serves through its SSH connection to the device are not affected.
 * can only be run as root.
 
 
