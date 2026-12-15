@@ -3,7 +3,7 @@
 Instructions for AI agents working in this repository.
 
 `nilrt-snac` is a root-only CLI that puts an NI Linux RT (NILRT) target into a Secured, Network-Attached Configuration (SNAC) (`configure`), or checks that it is in one (`verify`).
-It runs on the target, not on your development machine.
+It runs on the target, never on your development machine (see [Build and test](#build-and-test)).
 `configure` irreversibly changes the system: it installs and removes packages, rewrites config files, and resets the firewall.
 
 Read these before making non-trivial changes:
@@ -83,22 +83,14 @@ make clean
 
 `VERSION` comes from `git describe`, so the build needs tags in the clone.
 
-Run the mock-based tests on a development machine, as a normal user:
-
-```bash
-python3 -m pytest tests/integration \
-    --ignore=tests/integration/test_cli.py \
-    --ignore=tests/integration/test_installation.py
-```
-
-[pytest.ini](tests/integration/pytest.ini) puts the repo root on `sys.path`.
-The ignored files need an installed NILRT target.
-So do the `test_logging.py` tests that run the CLI: they skip as a normal user, but fail if run as root from a checkout.
-On a target, run the full suite with `make install && make installcheck`.
+Never run `nilrt-snac`, or any of the tests, on a development machine or on any distro other than NILRT.
+This includes `verify`, `--dry-run`, and single test files: they make major changes to system state.
+Run them only on a NILRT testbench, where `make install && make installcheck` installs the package and runs the integration suite.
+If you have no testbench, say that the tests were not run; never claim they passed.
+Never run `make install` without `DESTDIR` outside a testbench.
 
 * Add or update tests in `tests/integration/` for every behavior change and bug fix.
 * Modules use absolute paths such as `/etc/...`. Redirect them in tests by patching `_ConfigFile`, `run_with_logging`, `subprocess` and `opkg_helper` with `unittest.mock`; see the `fake_root` fixture in [test_wireguard_config.py](tests/integration/test_wireguard_config.py).
-* Never run `nilrt-snac configure`, or `make install` without `DESTDIR`, on a development machine.
 
 
 ## Changes, commits and pull requests
