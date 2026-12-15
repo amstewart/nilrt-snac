@@ -1,0 +1,116 @@
+# AGENTS.md
+
+Instructions for AI agents working in this repository.
+
+`nilrt-snac` is a root-only CLI that puts an NI Linux RT (NILRT) target into a Secured, Network-Attached Configuration (SNAC) (`configure`), or checks that it is in one (`verify`).
+It runs on the target, not on your development machine.
+`configure` irreversibly changes the system: it installs and removes packages, rewrites config files, and resets the firewall.
+
+Read these before making non-trivial changes:
+
+* [README.md](README.md): what the tool does and how users run it.
+* [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md): build, test, DCO sign-off.
+* [docs/MAINTENANCE.md](docs/MAINTENANCE.md): versioning and releases.
+* [dev/design/](dev/design/): design docs; read the matching one before changing a subsystem it covers (e.g. [firewall.md](dev/design/firewall.md) for `_firewall_config.py`).
+
+
+## Glossary
+
+* **runmode / safemode**: NILRT boot modes. The tool refuses to run in safemode (`/etc/natinst/safemode` exists).
+* **opkg / IPK feeds**: NILRT's package manager and package repositories.
+* **`nirtcfg`**: NILRT tool that reads and writes system settings in `ni-rt.ini`.
+* **`wglv0`**: the WireGuard interface SNAC sets up so legacy NI traffic between the host and the target runs through a tunnel.
+* **cRIO**: a typical, slow NILRT target. Each `firewall-cmd` call costs about a second on one, so batch queries.
+
+
+## Layout
+
+* [nilrt_snac/\_\_main\_\_.py](nilrt_snac/__main__.py): CLI (argparse), `configure` and `verify` loops, and the `/etc/snac/snac.conf` module switches.
+* [nilrt_snac/\_configs/](nilrt_snac/_configs/): one module per hardened subsystem (`_ssh_config.py`, `_firewall_config.py`, ...).
+  [`CONFIGS`](nilrt_snac/_configs/__init__.py) lists them in the order they run.
+* [nilrt_snac/\_configs/\_config_file.py](nilrt_snac/_configs/_config_file.py): `_ConfigFile` and `EqualsDelimitedConfigFile`, the read/modify/save helpers every module uses.
+* [nilrt_snac/opkg.py](nilrt_snac/opkg.py): the `opkg_helper` singleton.
+  It runs `opkg list-installed` at import time on NILRT; elsewhere it only warns and starts with an empty package list.
+* [nilrt_snac/\_logging.py](nilrt_snac/_logging.py): `run_with_logging()` and `logging_context()`, which tee stdout and stderr to `/var/log/nilrt-snac/`.
+* [nilrt_snac/\_pre_reqs.py](nilrt_snac/_pre_reqs.py): root, runmode and NILRT checks.
+* [nilrt_snac/\_\_init\_\_.py](nilrt_snac/__init__.py): `__version__`, `SNACError`, and the `Errors` exit codes.
+* [src/](src/): installed non-Python files: the `nilrt-snac` bash wrapper, the `snac.conf` example, WireGuard and firewalld files, and the `nilrt-snac-conflicts` meta-IPK.
+* [tests/integration/](tests/integration/): pytest suite, installed alongside the package so it can run on a target.
+* [tests/system/](tests/system/): manual harnesses (a firewalld network-namespace test, a Windows-host WireGuard fixture). Not run by CI.
+
+
+## Writing a config module
+
+Each module subclasses [`_BaseConfig`](nilrt_snac/_configs/_base_config.py), calls `super().__init__("<name>")`, and implements `configure(args)` and `verify(args) -> bool`.
+Follow [_sudo_config.py](nilrt_snac/_configs/_sudo_config.py) or [_ntp_config.py](nilrt_snac/_configs/_ntp_config.py) as small examples.
+
+* **Name**: the name is the key users set in the `[modules]` section of `/etc/snac/snac.conf`; unknown keys are rejected.
+  For a new module, add it to `CONFIGS` and add a commented line to [src/snac.conf](src/snac.conf).
+* **Order**: `CONFIGS` runs in order; don't reorder it without a reason.
+* **Idempotent**: `configure` must be safe to run again. Check with `contains()` or `contains_exact()` before `add()`, so repeated runs don't append duplicates (see #94).
+* **Dry run**: honor `args.dry_run`.
+  Pass it to `_ConfigFile.save()`, guard every state-changing command with `if not dry_run`, and install or remove packages through `opkg_helper`, which honors dry run itself.
+* **Read-only verify**: `verify` must never change the system.
+  Log each failure with `logger.error()` using the existing prefixes (`MISSING:`, `FOUND:`, `ERROR:`, `UNSUPPORTED:`), keep checking, and return `False`.
+  Don't let an exception escape `verify`; turn it into a logged failure (see #97).
+* **Output**: start with `print("Configuring <thing>...")` or `print("Verifying <thing> configuration...")`; use `logger.debug()` for detail.
+* **Commands**: run state-changing commands with `run_with_logging()` so their output reaches the audit log.
+  Never pass secrets through it (it echoes output to the console and the log); see how [_wireguard_config.py](nilrt_snac/_configs/_wireguard_config.py) generates keys with `subprocess.run()`.
+* **Files SNAC creates** start with a `# NILRT SNAC configuration <file>. Do not hand-edit.` comment.
+* **Errors**: raise `SNACError(message, Errors.<CODE>)` for user-facing failures; `main()` logs them and exits with the code.
+* **Optional packages**: modules for packages the user installs themselves (ClamAV, USBGuard) only print a notice in `configure`, and pass `verify` when the package is missing.
+
+
+## Constraints
+
+* The target provides only `bash` and `python3`. Use only the standard library in `nilrt_snac/`; ask before adding any dependency.
+* There is no `setup.py` or `pyproject.toml`. The [Makefile](Makefile) installs files directly:
+  * New `.py` files under `nilrt_snac/` are picked up automatically.
+  * New files under `src/` must be added to `SRC_FILES` and to the `install`, `mkinstalldirs` and `uninstall` targets.
+* No linter or formatter is configured. Match the surrounding code: 4-space indents, type hints, lines up to about 100 columns, Google-style docstrings.
+* Don't bump `__version__` or add tags; maintainers do that at release time.
+
+
+## Build and test
+
+```bash
+make all                                  # builds the conflicts IPK; needs `ar` (binutils)
+make install DESTDIR=/tmp/nilrt-snac      # stage an install, as CI does
+make uninstall DESTDIR=/tmp/nilrt-snac    # CI fails if this leaves any file
+make dist
+make clean
+```
+
+`VERSION` comes from `git describe`, so the build needs tags in the clone.
+
+Run the mock-based tests on a development machine:
+
+```bash
+python3 -m pytest tests/integration \
+    --ignore=tests/integration/test_cli.py \
+    --ignore=tests/integration/test_installation.py
+```
+
+[pytest.ini](tests/integration/pytest.ini) puts the repo root on `sys.path`.
+The ignored files need an installed NILRT target, and the `test_logging.py` tests that write to `/var/log` skip unless run as root.
+On a target, run the full suite with `make install && make installcheck`.
+
+* Add or update tests in `tests/integration/` for every behavior change and bug fix.
+* Modules use absolute paths such as `/etc/...`. Redirect them in tests by patching `_ConfigFile`, `run_with_logging`, `subprocess` and `opkg_helper` with `unittest.mock`; see the `fake_root` fixture in [test_wireguard_config.py](tests/integration/test_wireguard_config.py).
+* Never run `nilrt-snac configure`, or `make install` without `DESTDIR`, on a development machine.
+
+
+## Changes, commits and pull requests
+
+* **CHANGELOG**: add a note under `[Unreleased]` in [docs/CHANGELOG.md](docs/CHANGELOG.md) when a change alters user-visible behavior, fixes a bug, or affects the security profile.
+  Follow the existing entries: Keep a Changelog sections, inline code in double backticks, and the PR number as `(#NN)`.
+* **Design docs**: when a change alters a design recorded in `dev/design/`, update the doc in the same pull request.
+* **Commits**:
+  * Prefix the subject with the area: `firewall:`, `wireguard:`, `dev/design: firewall:`, `CHANGELOG:`, `workflows:`.
+  * Explain why in the body.
+  * Commit code, design-doc and CHANGELOG changes separately.
+  * Optional trailers: `AB#<id>` (Azure Boards work item), `Reported-by:`, `Co-authored-by:`.
+* **DCO**: every commit needs a `Signed-off-by:` matching its author ([check_signoffs.sh](.github/workflows/check_signoffs.sh) enforces it).
+  The sign-off certifies the [Developer Certificate of Origin](docs/CONTRIBUTING.md) for the human committer; use `git commit -s` and never add a sign-off for anyone else.
+* **Pull requests** target `master` and fill in [the template](.github/PULL_REQUEST_TEMPLATE.md).
+* **Security issues** go to NI privately per [SECURITY.md](docs/SECURITY.md), never to public issues.
