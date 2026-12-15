@@ -17,6 +17,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0  # Fetch all history so that git-describe works
+      - name: install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pytest
+      - run: make check
       - run: make all
       - name: make install
         run: |
