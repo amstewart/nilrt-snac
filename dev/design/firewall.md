@@ -62,6 +62,20 @@ Outbound http (80) is rejected on both paths too. The NI Linux RT package feeds 
 needs only `https` (AB#4007914). `verify` fails if `public-out` or `work-out` allows `http`, in
 either the permanent or the runtime configuration.
 
+Hardware Manager's offline feeds are not affected (checked against ASW `Remote.SystemManagement`,
+2026-12):
+* Hardware Manager serves them from an HTTP server on the Windows host, through an SSH reverse
+  tunnel. It points the target's feeds at `http://127.0.0.1:<port>`, and the target's sshd forwards
+  those requests over Hardware Manager's SSH connection.
+* The only network traffic is inbound ssh, which `public-in` and `work-in` allow. Traffic to
+  loopback is not filtered.
+* The tunnel needs sshd to allow TCP forwarding. That is the default, and SNAC does not change it.
+  Setting `AllowTcpForwarding no` would break offline feeds.
+* Hardware Manager releases before the tunnel (feature flag removed in 2026-10) and MAX point the
+  target at the Windows host's address directly, on a port of 1024 or above (9100 by default).
+  `public-out` and `work-out` never allowed those ports, so that workflow did not work under SNAC
+  before this change either.
+
 ### The NI firewall drop-in contract (meta-nilrt)
 
 * **`ni-firewalld-servicedefs`**
