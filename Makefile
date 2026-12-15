@@ -38,6 +38,9 @@ PYNILRT_SNAC_FILES = \
 TEST_FILES = \
 	$(shell find tests/ -type f | git check-ignore -vn --stdin | cut -f2)
 
+UNIT_TEST_FILES = \
+	$(shell find tests/unit -name \*.py -or -name \*.ini)
+
 SRC_FILES = \
 	src/nilrt-snac-conflicts/control \
 	src/ni-wireguard-labview/ni-wireguard-labview.initd \
@@ -49,6 +52,7 @@ SRC_FILES = \
 DIST_FILES = \
 	$(SRC_FILES) \
 	$(PYNILRT_SNAC_FILES) \
+	$(UNIT_TEST_FILES) \
 	LICENSE \
 	README.md \
 	Makefile \
