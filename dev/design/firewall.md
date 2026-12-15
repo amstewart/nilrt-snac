@@ -59,8 +59,8 @@ Inbound http/https (80/443) is rejected on both paths. This is intentional:
 * Hardware Manager workflows have moved to SSH (22).
 
 Outbound http (80) is rejected on both paths too. The NI Linux RT package feeds use HTTPS, so opkg
-needs only `https` (AB#4007914). `verify` fails if `public-out` or `work-out` allows `http`, in
-either the permanent or the runtime configuration.
+needs only `https` (AB#4007914). `verify` fails if `public-out` or `work-out` allows the `http`
+service or a port that includes 80/tcp, in either the permanent or the runtime configuration.
 
 Hardware Manager's offline feeds are not affected (checked against ASW `Remote.SystemManagement`,
 2026-12):
