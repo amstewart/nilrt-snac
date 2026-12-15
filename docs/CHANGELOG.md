@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-* The SNAC firewall now blocks outbound HTTP (port 80) on both the plain network and the WireGuard tunnel, and ``nilrt-snac verify`` fails if the ``public-out`` or ``work-out`` policy allows it. Package feeds must be served over HTTPS. (#99)
+* The SNAC firewall now blocks outbound HTTP (port 80) on both the plain network and the WireGuard tunnel, and ``nilrt-snac verify`` fails if the ``public-out`` or ``work-out`` policy allows it. Package feeds on other hosts must be served over HTTPS; offline feeds that NI Hardware Manager serves through its SSH connection to the device are not affected. (#99)
 * ``nilrt-snac configure`` and ``nilrt-snac verify`` now check ``/etc/os-release`` and refuse to run, with exit code 128, unless the system is NI Linux RT 12.x. Previously they only checked that the system was NILRT, of any version. The check also runs with ``--dry-run``. Pass the new ``--force`` option to run on an unsupported OS anyway. (#101)
 
 
