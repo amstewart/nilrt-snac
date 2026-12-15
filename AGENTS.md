@@ -32,11 +32,14 @@ Read these before making non-trivial changes:
 * [nilrt_snac/opkg.py](nilrt_snac/opkg.py): the `opkg_helper` singleton.
   It runs `opkg list-installed` at import time on NILRT; elsewhere it only warns and starts with an empty package list.
 * [nilrt_snac/\_logging.py](nilrt_snac/_logging.py): `run_with_logging()` and `logging_context()`, which tee stdout and stderr to `/var/log/nilrt-snac/`.
-* [nilrt_snac/\_pre_reqs.py](nilrt_snac/_pre_reqs.py): root, runmode and NILRT checks.
+* [nilrt_snac/\_pre_reqs.py](nilrt_snac/_pre_reqs.py): root, runmode and supported-OS checks.
+  The supported NILRT versions are `MIN_OS_VERSION` and `MAX_OS_VERSION`; `--force` overrides only the OS check.
 * [nilrt_snac/\_\_init\_\_.py](nilrt_snac/__init__.py): `__version__`, `SNACError`, and the `Errors` exit codes.
 * [src/](src/): installed non-Python files: the `nilrt-snac` bash wrapper, the `snac.conf` example, WireGuard and firewalld files, and the `nilrt-snac-conflicts` meta-IPK.
+* [tests/unit/](tests/unit/): pytest suite of pure Python logic, run from the source tree on any system by `make check` and by CI.
 * [tests/integration/](tests/integration/): pytest suite, installed alongside the package so it can run on a target.
 * [tests/system/](tests/system/): manual harnesses (a firewalld network-namespace test, a Windows-host WireGuard fixture). Not run by CI.
+  See [Choosing a test suite](#choosing-a-test-suite).
 
 
 ## Writing a config module
@@ -66,6 +69,7 @@ Follow [_sudo_config.py](nilrt_snac/_configs/_sudo_config.py) or [_ntp_config.py
 * The target provides only `bash` and `python3`. Use only the standard library in `nilrt_snac/`; ask before adding any dependency.
 * There is no `setup.py` or `pyproject.toml`. The [Makefile](Makefile) installs files directly:
   * New `.py` files under `nilrt_snac/` are picked up automatically.
+  * New `.py` and `.ini` files under `tests/unit/` are added to `make dist` automatically.
   * New files under `src/` must be added to `SRC_FILES` and to the `install`, `mkinstalldirs` and `uninstall` targets.
 * No linter or formatter is configured. Match the surrounding code: 4-space indents, type hints, lines up to about 100 columns, Google-style docstrings.
 * Don't bump `__version__` or add tags; maintainers do that at release time.
@@ -75,6 +79,7 @@ Follow [_sudo_config.py](nilrt_snac/_configs/_sudo_config.py) or [_ntp_config.py
 
 ```bash
 make all                                  # builds the conflicts IPK; needs `ar` (binutils)
+make check                                # runs the unit tests; safe on any system
 make install DESTDIR=/tmp/nilrt-snac      # stage an install, as CI does
 make uninstall DESTDIR=/tmp/nilrt-snac    # CI fails if this leaves any file
 make dist
@@ -83,14 +88,30 @@ make clean
 
 `VERSION` comes from `git describe`, so the build needs tags in the clone.
 
-Never run `nilrt-snac`, or any of the tests, on a development machine or on any distro other than NILRT.
-This includes `verify`, `--dry-run`, and single test files: they make major changes to system state.
+`make check` runs `tests/unit/` from the source tree, as a normal user, on any system.
+
+Except for `make check`, never run `nilrt-snac`, or any of the tests, on a development machine or on any distro other than NILRT.
+This includes `verify`, `--dry-run`, and single integration or system test files: they make major changes to system state.
 Run them only on a NILRT testbench, where `make install && make installcheck` installs the package and runs the integration suite.
-If you have no testbench, say that the tests were not run; never claim they passed.
+If you have no testbench, say that the integration tests were not run; never claim they passed.
 Never run `make install` without `DESTDIR` outside a testbench.
 
-* Add or update tests in `tests/integration/` for every behavior change and bug fix.
+* Add or update tests for every behavior change and bug fix, in the suite chosen below.
 * Modules use absolute paths such as `/etc/...`. Redirect them in tests by patching `_ConfigFile`, `run_with_logging`, `subprocess` and `opkg_helper` with `unittest.mock`; see the `fake_root` fixture in [test_wireguard_config.py](tests/integration/test_wireguard_config.py).
+
+
+### Choosing a test suite
+
+Put each new test in the first suite that fits:
+
+1. **[tests/unit/](tests/unit/)**: the test calls Python logic directly, and neither changes the system nor reads or depends on its state.
+   Give it its inputs through `tmp_path` and mocks; for example, the OS check tests point `OS_RELEASE_PATH` at a temporary file.
+   These run anywhere, so they are the default.
+2. **[tests/integration/](tests/integration/)**: the test needs the state of a NILRT system to work, or changes the system.
+   It must leave no lasting change: restore anything it changes before it finishes, even when it fails.
+3. **[tests/system/](tests/system/)**: the test makes lasting changes to the system it runs on, or needs more than one machine.
+
+Don't move existing tests between suites as a side effect of other work.
 
 
 ## Changes, commits and pull requests
