@@ -196,3 +196,44 @@ def test_configure_dry_run_does_not_create_missing_group(auditd, cmd, groups, ca
     assert auditd.audit_config_path.read_text() == auditd_conf
     assert not auditd.audit_email_rule_path.exists()
     assert not auditd.audit_email_conf_path.exists()
+
+
+def _customized_alert_script(config: _AuditdConfig, email: str) -> str:
+    """The alert script for email, with SMTP settings filled in as a user would."""
+    script = _auditd_config.format_email_template_text(email)
+    script = script.replace("smtp.yourisp.com", "smtp.example.com")
+    config.audit_email_rule_path.write_text(script)
+    return script
+
+
+def test_configure_updates_recipient_of_existing_alert_script(auditd):
+    old_script = _customized_alert_script(auditd, DEFAULT_EMAIL)
+    _configure(auditd, audit_email="admin@example.com")
+    assert _alert_recipient_set_to(auditd, "admin@example.com")
+    new_script = auditd.audit_email_rule_path.read_text()
+    assert new_script == old_script.replace(DEFAULT_EMAIL, "admin@example.com")
+    assert "smtp.example.com" in new_script
+
+
+def test_configure_dry_run_keeps_recipient_of_existing_alert_script(auditd):
+    old_script = _customized_alert_script(auditd, DEFAULT_EMAIL)
+    _configure(auditd, audit_email="admin@example.com", dry_run=True)
+    assert auditd.audit_email_rule_path.read_text() == old_script
+
+
+def test_configure_warns_when_alert_script_has_no_recipient(auditd, caplog):
+    auditd.audit_email_rule_path.write_text("#!/usr/bin/perl\nmy $recipient = 'x@example.com';\n")
+    _configure(auditd, audit_email="admin@example.com")
+    assert "x@example.com" in auditd.audit_email_rule_path.read_text()
+    warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+    assert len(warnings) == 1
+    assert "admin@example.com" in warnings[0]
+
+
+@pytest.mark.parametrize("dry_run", [False, True])
+def test_configure_does_not_log_alert_script(auditd, caplog, dry_run):
+    script = _customized_alert_script(auditd, DEFAULT_EMAIL).replace("your_password", "s3cret")
+    auditd.audit_email_rule_path.write_text(script)
+    with caplog.at_level(logging.DEBUG):
+        _configure(auditd, audit_email="admin@example.com", dry_run=dry_run)
+    assert "s3cret" not in caplog.text

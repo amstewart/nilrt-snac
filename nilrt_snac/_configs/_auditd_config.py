@@ -12,6 +12,9 @@ from nilrt_snac._common import _check_group_ownership, _check_owner, _check_perm
 from nilrt_snac._configs._config_file import EqualsDelimitedConfigFile, _ConfigFile
 from nilrt_snac.opkg import opkg_helper
 
+# The recipient line of the audit_email_alert.pl template.
+ALERT_RECIPIENT_RE = r"^([ \t]*my[ \t]+\$to[ \t]*=[ \t]*)'[^'\n]*'([ \t]*;)"
+
 
 def ensure_groups_exist(groups: List[str], dry_run: bool) -> None:
     "Ensures the specified groups exist on the system."
@@ -138,7 +141,18 @@ class _AuditdConfig(_BaseConfig):
                 audit_email_rule_script = format_email_template_text(audit_email)
                 audit_email_rule_file.add(audit_email_rule_script)
                 audit_email_rule_file.chmod(0o700)
-                audit_email_rule_file.save(dry_run)
+                audit_email_rule_file.save(dry_run, log_contents=False)
+            elif audit_email_rule_file.contains(ALERT_RECIPIENT_RE):
+                # Keep the SMTP settings that the user filled in; only update the recipient. Don't log
+                # the script, which then contains the SMTP password.
+                # is_valid_email() rejects quotes and backslashes, so the address is safe here.
+                audit_email_rule_file.update(ALERT_RECIPIENT_RE, rf"\g<1>'{audit_email}'\g<2>")
+                audit_email_rule_file.save(dry_run, log_contents=False)
+            else:
+                logger.warning(
+                    f"{self.audit_email_rule_path} has no \"my $to = '...';\" line, so its "
+                    f"alerts don't go to {audit_email}."
+                )
 
             audit_email_conf_file = _ConfigFile(self.audit_email_conf_path)
             if not audit_email_conf_file.exists():

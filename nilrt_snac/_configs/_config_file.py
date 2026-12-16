@@ -27,8 +27,14 @@ class _ConfigFile:
         self._uid = path.stat().st_uid if path.exists() else None
         self._gid = path.stat().st_gid if path.exists() else None
 
-    def save(self, dry_run: bool) -> None:
-        """Save the configuration file."""
+    def save(self, dry_run: bool, log_contents: bool = True) -> None:
+        """Save the configuration file.
+
+        Args:
+            dry_run: Don't write the file.
+            log_contents: Log the file's contents at debug level. Pass False for files that may
+                contain secrets, since the log is echoed to the console and the audit log.
+        """
         if dry_run:
             print("dry-run: Not saved")
         else:
@@ -36,8 +42,11 @@ class _ConfigFile:
             self.path.chmod(self._mode)
             if self._uid is not None and self._gid is not None:
                 os.chown(self.path, self._uid, self._gid)
-        logger.debug(f"Contents of {self.path}:")
-        logger.debug(self._config)
+        if log_contents:
+            logger.debug(f"Contents of {self.path}:")
+            logger.debug(self._config)
+        else:
+            logger.debug(f"Not logging the contents of {self.path}, which may contain secrets.")
 
     def update(self, key: str, value: str) -> None:
         """Update the configuration file with the given key and value.
