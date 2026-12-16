@@ -41,6 +41,8 @@ export nirococonfdir ?= $(datarootdir)/niroco.d
 export PYTHON ?= python3
 export PYTEST ?= $(PYTHON) -m pytest
 export SHELL ?= /bin/sh
+# ni-python-styleguide, from the "lint" dependency group in pyproject.toml.
+export NPS ?= ni-python-styleguide
 
 # FILES #
 
@@ -60,6 +62,9 @@ SYSTEM_TEST_FILES = \
 
 UNIT_TEST_FILES = \
 	$(shell find tests/unit -name \*.py -or -name \*.ini)
+
+# The directories that `make lint` and `make format` check.
+PYTHON_SOURCE_DIRS = src tests
 
 SRC_FILES = \
 	src/nilrt-snac-conflicts/Makefile \
@@ -101,7 +106,7 @@ src/nilrt-snac-conflicts/nilrt-snac-conflicts.ipk :
 # PHONY TARGETS #
 #################
 
-.PHONY : all check clean dist install installcheck mkinstalldirs uninstall
+.PHONY : all check clean dist format install installcheck lint mkinstalldirs uninstall
 
 all : src/nilrt-snac-conflicts/nilrt-snac-conflicts.ipk
 
@@ -117,6 +122,11 @@ clean :
 
 
 dist : $(PACKAGE)-$(VERSION).tar.gz
+
+
+# Reformats the files that have lint findings, with black and isort.
+format :
+	$(NPS) fix $(PYTHON_SOURCE_DIRS)
 
 
 install : all mkinstalldirs $(DIST_FILES)
@@ -173,6 +183,10 @@ install : all mkinstalldirs $(DIST_FILES)
 
 installcheck :
 	$(PYTEST) -v "$(realpath $(DESTDIR)$(libdir)/$(PACKAGE)/tests/integration)"
+
+
+lint :
+	$(NPS) lint $(PYTHON_SOURCE_DIRS)
 
 
 mkinstalldirs :
