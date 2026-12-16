@@ -26,3 +26,14 @@ include = ["nilrt_snac*"]
 version_scheme = "post-release"
 # Without git history, use the version that the Makefile uses when it has no version either.
 fallback_version = "0+dev"
+
+[dependency-groups]
+# Development tools, which the package doesn't need to build or run.
+# Install with `pip install --group lint` (pip 25.1 or later).
+lint = [
+    "ni-python-styleguide @ git+https://github.com/ni/python-styleguide@0754a1d66f950c676858c319f5967dbe5abaa2fa",
+]
+
+[tool.black]
+# ni-python-styleguide runs black with its own settings; this is for editors that run black.
+line-length = 100
