@@ -11,7 +11,7 @@ Clone the **source** from NI's canonical upstream [GitHub](https://github.com/ni
 
 File **bugs** and **enhancement** requests to the canonical repo's [Issues tracker](https://github.com/ni/nilrt-snac/issues).
 
-Send **security** concerns to the NI Security Team, per the [SECURITY.md](https://github.com/ni/nilrt-snac/blob/master/docs/SECURITY.md).
+Send **security** concerns to the NI Security Team, per the [SECURITY.md](https://github.com/ni/nilrt-snac/blob/master/SECURITY.md).
 
 
 ## Development Dependencies

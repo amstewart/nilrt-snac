@@ -3,5 +3,8 @@
 
 # project meta data and maintainership
 .github/* @amstewart @AlexHearnNI
-docs/* @amstewart @AlexHearnNI
+/CHANGELOG.md @amstewart @AlexHearnNI
+/CONTRIBUTING.md @amstewart @AlexHearnNI
+/SECURITY.md @amstewart @AlexHearnNI
+dev/* @amstewart @AlexHearnNI
 LICENSE @amstewart @AlexHearnNI

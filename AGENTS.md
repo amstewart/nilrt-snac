@@ -9,8 +9,8 @@ It runs on the target, never on your development machine (see [Build and test](#
 Read these before making non-trivial changes:
 
 * [README.md](README.md): what the tool does and how users run it.
-* [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md): build, test, DCO sign-off.
-* [docs/MAINTENANCE.md](docs/MAINTENANCE.md): versioning and releases.
+* [CONTRIBUTING.md](CONTRIBUTING.md): build, test, DCO sign-off.
+* [dev/MAINTENANCE.md](dev/MAINTENANCE.md): versioning and releases.
 * [dev/design/](dev/design/): design docs; read the matching one before changing a subsystem it covers (e.g. [firewall.md](dev/design/firewall.md) for `_firewall_config.py`).
 
 
@@ -120,7 +120,7 @@ Don't move existing tests between suites as a side effect of other work.
 
 ## Changes, commits and pull requests
 
-* **CHANGELOG**: add a note under `[Unreleased]` in [docs/CHANGELOG.md](docs/CHANGELOG.md) when a change alters user-visible behavior, fixes a bug, or affects the security profile.
+* **CHANGELOG**: add a note under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md) when a change alters user-visible behavior, fixes a bug, or affects the security profile.
   Follow the existing entries: Keep a Changelog sections, inline code in double backticks, and the PR number as `(#NN)`.
 * **Design docs**: when a change alters a design recorded in `dev/design/`, update the doc in the same pull request.
 * **Commits**:
@@ -129,6 +129,6 @@ Don't move existing tests between suites as a side effect of other work.
   * Commit code, design-doc and CHANGELOG changes separately.
   * Optional trailers: `AB#<id>` (Azure Boards work item), `Reported-by:`, `Co-authored-by:`.
 * **DCO**: every commit needs a `Signed-off-by:` matching its author ([check_signoffs.sh](.github/workflows/check_signoffs.sh) enforces it).
-  The sign-off certifies the [Developer Certificate of Origin](docs/CONTRIBUTING.md) for the human committer; use `git commit -s` and never add a sign-off for anyone else.
+  The sign-off certifies the [Developer Certificate of Origin](CONTRIBUTING.md) for the human committer; use `git commit -s` and never add a sign-off for anyone else.
 * **Pull requests** target `master` and fill in [the template](.github/PULL_REQUEST_TEMPLATE.md).
-* **Security issues** go to NI privately per [SECURITY.md](docs/SECURITY.md), never to public issues.
+* **Security issues** go to NI privately per [SECURITY.md](SECURITY.md), never to public issues.
