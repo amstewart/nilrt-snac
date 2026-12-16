@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * ``make install`` no longer fails in the source tarball that ``make dist`` builds, and installs the same files as from a git checkout. It now installs only the integration tests, not ``tests/unit`` or ``tests/system``. (#111)
 * ``nilrt-snac`` now ignores inline ``#`` comments in ``/etc/snac/snac.conf``. Previously, uncommenting a module line from ``snac.conf.example``, as its header says to, made ``configure`` and ``verify`` fail with an invalid-value error. (#111)
 * ``nilrt-snac configure`` now adds ``action_mail_acct`` to ``/etc/audit/auditd.conf`` if the file has no such line, and updates the recipient in an existing ``/etc/audit/audit_email_alert.pl``, keeping its SMTP settings. Previously, the address was not written in either case, so ``verify`` failed, or alerts kept going to the old address. (#111)
+* ``nilrt-snac verify`` now checks that files are owned by ``root`` by looking up the owner's user name. Previously it looked the UID up as a group ID, and crashed with a ``KeyError`` when a file was owned by a UID that no group has. (#111)
 
 
 ## [3.2.0] - 2026-09-24
