@@ -133,3 +133,13 @@ def test_main_dry_run_writes_no_log(
     assert not log_dir.exists()
     assert fake_config.calls == [argv[0]]
     opkg_helper._run.assert_not_called()
+
+
+def test_configure_reboot_notice(monkeypatch, capsys, fake_config):
+    _set_euid(monkeypatch, 0)
+
+    assert snac_main.main(["nilrt-snac", "configure", "-y", "--no-log"]) == Errors.EX_OK
+    out = capsys.readouterr().out
+    assert "!! A reboot is now required to affect your system configuration. !!" in out
+    # configure doesn't change the root password, so don't say that it is empty.
+    assert "password" not in out

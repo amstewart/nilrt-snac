@@ -89,7 +89,6 @@ def _configure(args: argparse.Namespace) -> int:
         config.configure(args)
 
     print("!! A reboot is now required to affect your system configuration. !!")
-    print("!! Login with user 'root' and no password.                       !!")
 
     return Errors.EX_OK
 
