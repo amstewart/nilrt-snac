@@ -123,6 +123,14 @@ make lint
 See [dev/conventions/python.md](dev/conventions/python.md#formatting-and-linting) for the rules.
 
 
+## Conventions
+
+Follow the project's conventions in [dev/conventions/](dev/conventions/):
+
+* [python.md](dev/conventions/python.md): declaring each module's public names in `__all__`, when to use a leading underscore, and formatting and linting.
+* [makefiles.md](dev/conventions/makefiles.md): whitespace in the Makefiles.
+
+
 ## Upstreaming Changes
 
 nilrt-snac follows a pull-request model for development.  If you wish to contribute, you will need to create a GitHub account, fork this project, push a branch with your changes to your project, and then submit a pull request.
