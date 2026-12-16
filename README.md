@@ -82,7 +82,8 @@ This is a destructive operation that should only be run by a system maintainer d
 nilrt-snac configure
 ```
 
-After the script completes successfully, you will be instructed to reboot your system. Reboot into runmode and login using `root` with no password.
+After the script completes successfully, you will be instructed to reboot your system.
+Reboot into runmode.
 
 
 ### Verify
