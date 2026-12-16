@@ -1,0 +1,159 @@
+"""Test auditd configuration."""
+
+import argparse
+import grp
+import os
+import pathlib
+import pwd
+from typing import Dict, Optional
+from unittest.mock import patch
+
+import pytest
+
+from nilrt_snac._configs import _auditd_config
+from nilrt_snac._configs._auditd_config import _AuditdConfig, is_valid_email
+from nilrt_snac._configs._config_file import EqualsDelimitedConfigFile
+
+HOSTNAME = "NI-cRIO-9030-01234567"
+DEFAULT_EMAIL = f"root@{HOSTNAME}"
+
+
+def _auditd_conf(action_mail_acct: Optional[str]) -> str:
+    """An auditd.conf with the given action_mail_acct, or none if it is None."""
+    lines = ["log_file = /var/log/audit/audit.log", "log_group = root"]
+    if action_mail_acct is not None:
+        lines.append(f"action_mail_acct = {action_mail_acct}")
+    lines.append("space_left_action = SYSLOG")
+    return "\n".join(lines) + "\n"
+
+
+@pytest.fixture
+def groups() -> Dict[str, int]:
+    """The groups that grp.getgrnam() finds, by name."""
+    return {"adm": os.getgid(), "sudo": os.getgid()}
+
+
+@pytest.fixture
+def cmd():
+    with patch.object(_auditd_config, "_cmd") as cmd:
+        yield cmd
+
+
+@pytest.fixture
+def auditd(tmp_path: pathlib.Path, groups: Dict[str, int], cmd):
+    """An _AuditdConfig for a system under tmp_path, where auditd is installed."""
+    config = _AuditdConfig()
+    config.log_path = tmp_path / "log"
+    config.log_path.mkdir()
+    config.audit_config_path = tmp_path / "auditd.conf"
+    # auditd's own default, which is not a valid address.
+    config.audit_config_path.write_text(_auditd_conf("root"))
+    config.audit_email_rule_path = tmp_path / "audit_email_alert.pl"
+    config.audit_email_conf_path = tmp_path / "audit_email_alert.conf"
+    config.init_log_permissions_path = tmp_path / "set_log_permissions.sh"
+
+    def getgrnam(name: str) -> grp.struct_group:
+        if name not in groups:
+            raise KeyError(f"getgrnam(): name not found: {name!r}")
+        return grp.struct_group((name, "x", groups[name], []))
+
+    # Every owner resolves to the current user, so that save() can chown as a normal user.
+    root = pwd.struct_passwd(("root", "x", os.getuid(), os.getgid(), "", "/root", "/bin/sh"))
+
+    with patch.object(config._opkg_helper, "is_installed", return_value=True), \
+            patch.object(config._opkg_helper, "install"), \
+            patch.object(_auditd_config.socket, "gethostname", return_value=HOSTNAME), \
+            patch("grp.getgrnam", side_effect=getgrnam), \
+            patch("pwd.getpwnam", return_value=root), \
+            patch("builtins.input", side_effect=AssertionError("unexpected prompt")):
+        yield config
+
+
+def _configure(
+    config: _AuditdConfig, audit_email: Optional[str] = None, yes: bool = True,
+    dry_run: bool = False,
+) -> None:
+    config.configure(argparse.Namespace(audit_email=audit_email, yes=yes, dry_run=dry_run))
+
+
+def _action_mail_acct(config: _AuditdConfig) -> str:
+    return EqualsDelimitedConfigFile(config.audit_config_path).get("action_mail_acct")
+
+
+def _alert_recipient_set_to(config: _AuditdConfig, email: str) -> bool:
+    return f"my $to = '{email}';" in config.audit_email_rule_path.read_text()
+
+
+@pytest.mark.parametrize(
+    "email",
+    ["admin@example.com", "first.last+audit@mail.example.com", "root@NI-cRIO-9030-01234567"],
+)
+def test_is_valid_email(email):
+    assert is_valid_email(email) is True
+
+
+@pytest.mark.parametrize("email", [None, "", " ", "root", "not-an-email", "a@b@c", "a b@c.d"])
+def test_is_valid_email_invalid(email):
+    assert is_valid_email(email) is False
+
+
+@pytest.mark.parametrize("yes", [True, False])
+def test_configure_keeps_valid_audit_email_option(auditd, yes):
+    auditd.audit_config_path.write_text(_auditd_conf("ops@example.com"))
+    _configure(auditd, audit_email="admin@example.com", yes=yes)
+    assert _action_mail_acct(auditd) == "admin@example.com"
+    assert _alert_recipient_set_to(auditd, "admin@example.com")
+
+
+@pytest.mark.parametrize("yes", [True, False])
+def test_configure_keeps_valid_action_mail_acct(auditd, yes):
+    auditd.audit_config_path.write_text(_auditd_conf("ops@example.com"))
+    _configure(auditd, yes=yes)
+    assert _action_mail_acct(auditd) == "ops@example.com"
+    assert _alert_recipient_set_to(auditd, "ops@example.com")
+
+
+@pytest.mark.parametrize("action_mail_acct", ["root", "", "not-an-email"])
+def test_configure_unattended_defaults_invalid_action_mail_acct(auditd, caplog, action_mail_acct):
+    auditd.audit_config_path.write_text(_auditd_conf(action_mail_acct))
+    _configure(auditd)
+    assert _action_mail_acct(auditd) == DEFAULT_EMAIL
+    assert _alert_recipient_set_to(auditd, DEFAULT_EMAIL)
+    assert "WARNING" not in caplog.text
+
+
+@pytest.mark.parametrize("missing", [None, ""])
+def test_configure_unattended_defaults_missing_action_mail_acct(auditd, missing):
+    with patch.object(EqualsDelimitedConfigFile, "get", return_value=missing):
+        _configure(auditd)
+    assert _alert_recipient_set_to(auditd, DEFAULT_EMAIL)
+
+
+@pytest.mark.parametrize("action_mail_acct", ["root", "ops@example.com"])
+def test_configure_unattended_invalid_audit_email_option_warns(auditd, caplog, action_mail_acct):
+    auditd.audit_config_path.write_text(_auditd_conf(action_mail_acct))
+    _configure(auditd, audit_email="not-an-email")
+    assert _action_mail_acct(auditd) == DEFAULT_EMAIL
+    assert _alert_recipient_set_to(auditd, DEFAULT_EMAIL)
+    warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+    assert len(warnings) == 1
+    assert "not-an-email" in warnings[0]
+    assert DEFAULT_EMAIL in warnings[0]
+
+
+@pytest.mark.parametrize("audit_email", ["not-an-email", None])
+def test_configure_prompts_for_invalid_address(auditd, audit_email):
+    answers = ["", "still-not-an-email", "admin@example.com"]
+    with patch("builtins.input", side_effect=answers) as prompt:
+        _configure(auditd, audit_email=audit_email, yes=False)
+    assert prompt.call_count == len(answers)
+    assert _action_mail_acct(auditd) == "admin@example.com"
+    assert _alert_recipient_set_to(auditd, "admin@example.com")
+
+
+def test_configure_prompts_for_missing_action_mail_acct(auditd):
+    with patch.object(EqualsDelimitedConfigFile, "get", return_value=None), \
+            patch("builtins.input", side_effect=["admin@example.com"]) as prompt:
+        _configure(auditd, yes=False)
+    prompt.assert_called_once()
+    assert _alert_recipient_set_to(auditd, "admin@example.com")

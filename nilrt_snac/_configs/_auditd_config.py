@@ -4,7 +4,7 @@ import pathlib
 import re
 import socket
 import textwrap
-from typing import List
+from typing import List, Optional
 
 from nilrt_snac import logger
 from nilrt_snac._configs._base_config import _BaseConfig
@@ -67,8 +67,10 @@ def format_email_template_text(audit_email: str) -> str:
     ).format(audit_email=audit_email)
 
 
-def is_valid_email(email: str) -> bool:
+def is_valid_email(email: Optional[str]) -> bool:
     "Validates an email address."
+    if not email:
+        return False
     email_regex = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+$"
     return re.match(email_regex, email) is not None
 
@@ -95,18 +97,25 @@ class _AuditdConfig(_BaseConfig):
         groups_required = ["adm", "sudo"]
         ensure_groups_exist(groups_required)
 
-        # Prompt for email if not provided
+        # Keep a valid address from --audit-email or auditd.conf. Otherwise, prompt for one, or
+        # use a local default if -y skips the prompt.
         auditd_config_file = EqualsDelimitedConfigFile(self.audit_config_path)
         audit_email = args.audit_email
         unattended_bypass = args.yes
         if not audit_email:
             audit_email = auditd_config_file.get("action_mail_acct")
-        if not is_valid_email(audit_email) and not unattended_bypass:
-            while not audit_email.strip() or not is_valid_email(audit_email):
-                audit_email = input("Please enter your audit email address: ")
-        else:
-            # Use local default e-mail
-            audit_email = f"root@{socket.gethostname()}"
+        if not is_valid_email(audit_email):
+            if unattended_bypass:
+                default_email = f"root@{socket.gethostname()}"
+                if args.audit_email:
+                    logger.warning(
+                        f"--audit-email {args.audit_email!r} is not a valid email address; "
+                        f"using {default_email} instead."
+                    )
+                audit_email = default_email
+            else:
+                while not is_valid_email(audit_email):
+                    audit_email = input("Please enter your audit email address: ")
 
         if is_valid_email(audit_email):
             auditd_config_file.update(
