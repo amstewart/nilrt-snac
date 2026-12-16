@@ -75,6 +75,7 @@ Follow [_sudo_config.py](src/nilrt_snac/_configs/_sudo_config.py) or [_ntp_confi
     Other file types there need a Makefile change.
   * New `.py`, `.sh` and `.conf` files under `tests/system/` are added to `make dist` and `make install` automatically.
   * New files under `src/` must be added to `SRC_FILES` and to the `install`, `mkinstalldirs` and `uninstall` targets.
+  * `make install` also writes a minimal `nilrt_snac-<version>.dist-info/METADATA` next to the package, so that `importlib.metadata` finds the version on the target.
 * [pyproject.toml](pyproject.toml) lets developers install the package into a virtual environment with `pip install -e .`, for tools such as linters; see [CONTRIBUTING.md](CONTRIBUTING.md).
   Don't add a console script to it: the tool must never run on a development machine.
 * No linter or formatter is configured. Match the surrounding code: 4-space indents, type hints, lines up to about 100 columns, Google-style docstrings.
@@ -92,7 +93,10 @@ make dist
 make clean
 ```
 
-`VERSION` comes from `git describe`, so the build needs tags in the clone.
+In a git checkout, `VERSION` comes from `git describe`, so the build needs tags in the clone; without them, the package version is `0+dev` unless you pass `VERSION=<version>`.
+`make dist` writes the version into the tarball as `.tarball-version`, which builds from the unpacked tarball use instead.
+The Makefile turns it into `PEP440_VERSION` for the package metadata: `v3.2.0-61-g07cdfbb88` becomes `3.2.0.post61+g07cdfbb88`, the version that setuptools-scm makes from the same commit.
+If you change how either one makes the version, change the other to match.
 
 `make check` runs `tests/unit/` from the source tree, as a normal user, on any system.
 

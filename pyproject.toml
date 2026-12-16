@@ -22,4 +22,7 @@ include = ["nilrt_snac*"]
 [tool.setuptools_scm]
 # Number builds after a release tag as post-releases of it, as `git describe` does:
 # v3.2.0-61-g07cdfbb88 gives 3.2.0.post61+g07cdfbb88.
+# The Makefile makes the same version (PEP440_VERSION); keep the two in step.
 version_scheme = "post-release"
+# Without git history, use the version that the Makefile uses when it has no version either.
+fallback_version = "0+dev"

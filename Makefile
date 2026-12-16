@@ -6,7 +6,19 @@
 # PROJECT VARIABLES #
 
 export PACKAGE = nilrt-snac
-export VERSION := $(shell git describe)
+# In a git checkout, the version comes from the tags; --abbrev=9 matches the commit hash
+# length that setuptools-scm uses. An unpacked `make dist` tarball has no git history, so
+# `make dist` writes the version into it as .tarball-version.
+ifneq ($(wildcard .git),)
+export VERSION := $(shell git describe --abbrev=9)
+else
+export VERSION := $(shell cat .tarball-version 2>/dev/null)
+endif
+# VERSION in PEP 440 form, for the Python package metadata. This is the version that
+# setuptools-scm makes from the same commit (see pyproject.toml):
+# v3.2.0 -> 3.2.0, v3.2.0-61-g07cdfbb88 -> 3.2.0.post61+g07cdfbb88, no version -> 0+dev
+export PEP440_VERSION := $(or $(shell printf '%s' '$(VERSION)' | \
+	sed -E 's/^v//; s/-([0-9]+)-g([0-9a-f]{1,9})[0-9a-f]*$$/.post\1+g\2/'),0+dev)
 
 # INSTALL PATHS #
 
@@ -31,6 +43,9 @@ export PYTEST ?= $(PYTHON) -m pytest
 export SHELL ?= /bin/sh
 
 # FILES #
+
+# Installed next to the package, so that importlib.metadata finds the version.
+DIST_INFO = nilrt_snac-$(PEP440_VERSION).dist-info
 
 PYNILRT_SNAC_FILES = \
 	$(shell find src/nilrt_snac -name \*.py -or -name \*.txt)
@@ -73,7 +88,10 @@ DIST_FILES = \
 ################
 
 $(PACKAGE)-$(VERSION).tar.gz : $(DIST_FILES)
-	tar -czf $@ $(DIST_FILES)
+	tmpdir=$$(mktemp -d) && \
+		printf '%s\n' '$(VERSION)' >"$${tmpdir}/.tarball-version" && \
+		tar -czf $@ $(DIST_FILES) -C "$${tmpdir}" .tarball-version; \
+		rc=$$?; rm -rf "$${tmpdir}"; exit $${rc}
 
 
 src/nilrt-snac-conflicts/nilrt-snac-conflicts.ipk :
@@ -139,6 +157,13 @@ install : all mkinstalldirs $(DIST_FILES)
 	for pyfile in $(PYNILRT_SNAC_FILES); do \
 		install -D "$${pyfile}" "$(DESTDIR)$(libdir)/$(PACKAGE)/$${pyfile#src/}"; \
 	done
+
+	# python package metadata, replacing that of an earlier install, which importlib.metadata could find
+	rm -rf "$(DESTDIR)$(libdir)/$(PACKAGE)"/nilrt_snac-*.dist-info
+	install -d --mode=0755 "$(DESTDIR)$(libdir)/$(PACKAGE)/$(DIST_INFO)"
+	printf 'Metadata-Version: 2.1\nName: %s\nVersion: %s\n' "$(PACKAGE)" "$(PEP440_VERSION)" \
+		>"$(DESTDIR)$(libdir)/$(PACKAGE)/$(DIST_INFO)/METADATA"
+	chmod 0644 "$(DESTDIR)$(libdir)/$(PACKAGE)/$(DIST_INFO)/METADATA"
 
 	# integration and system tests
 	for file in $(TEST_FILES) $(SYSTEM_TEST_FILES); do \
