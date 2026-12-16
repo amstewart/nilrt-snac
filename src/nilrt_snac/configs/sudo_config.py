@@ -1,10 +1,9 @@
 import argparse
 import textwrap
 
+from nilrt_snac import logger
 from nilrt_snac.configs.base_config import BaseConfig
 from nilrt_snac.configs.config_file import ConfigFile
-
-from nilrt_snac import logger
 
 __all__ = ["SudoConfig"]
 
@@ -18,14 +17,10 @@ class SudoConfig(BaseConfig):
         config_file = ConfigFile("/etc/sudoers.d/snac")
         dry_run: bool = args.dry_run
         if not config_file.exists():
-            config_file.add(
-                textwrap.dedent(
-                    """
+            config_file.add(textwrap.dedent("""
                     # NILRT SNAC configuration sudoers. Do not hand-edit.
                     Defaults timestamp_timeout=0
-                    """
-                )
-            )
+                    """))
         config_file.save(dry_run)
 
     def verify(self, args: argparse.Namespace) -> bool:

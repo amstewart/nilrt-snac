@@ -74,7 +74,7 @@ class ConfigFile:
 
     def chmod(self, mode: int) -> None:
         self._mode = mode
-    
+
     def chown(self, user: str, group: str) -> None:
         """Change the owner and group of the configuration file.
 
@@ -95,7 +95,7 @@ class ConfigFile:
         Returns: True if the key is found, False otherwise.
         """
         return bool(re.search(key, self._config, flags=re.MULTILINE))
-    
+
     def contains_exact(self, key: str) -> bool:
         """Check if the configuration file contains a line with the exact given key.
 
@@ -103,11 +103,11 @@ class ConfigFile:
 
         Returns: True if the key is found, False otherwise.
         """
-      
-        exact_pattern = re.compile(rf'^\s*{re.escape(key)}\s*$', re.MULTILINE)
+
+        exact_pattern = re.compile(rf"^\s*{re.escape(key)}\s*$", re.MULTILINE)
         return bool(exact_pattern.search(self._config))
-    
- 
+
+
 class EqualsDelimitedConfigFile(ConfigFile):
     def get(self, key: str) -> str:
         """
@@ -121,7 +121,7 @@ class EqualsDelimitedConfigFile(ConfigFile):
         """
         for line in self._config.splitlines():
             parts = line.split("=", 1)
-            if len(parts) > 1 and parts[0].replace(" ","").replace("\t","") == key:
+            if len(parts) > 1 and parts[0].replace(" ", "").replace("\t", "") == key:
                 return parts[1].strip()
         return ""
 

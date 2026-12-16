@@ -63,7 +63,7 @@ class OpkgHelper:  # noqa: D101 - Missing docstring in public class (auto-genera
         self,
         package: str,
         autoremove: bool = False,
-        ignore_installed = False,
+        ignore_installed=False,
         force_essential: bool = False,
         force_depends: bool = False,
     ) -> None:
@@ -90,7 +90,6 @@ class OpkgHelper:  # noqa: D101 - Missing docstring in public class (auto-genera
             run_with_logging(*cmd, check=(not ignore_installed))
         if not ignore_installed:
             self._installed_packages.remove(package)
-            
 
     def is_installed(  # noqa: D102 - Missing docstring in public method (auto-generated noqa)
         self, package: str

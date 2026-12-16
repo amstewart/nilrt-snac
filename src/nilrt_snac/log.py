@@ -5,20 +5,20 @@ for configure and verify operations, maintaining full console output while
 creating audit logs with proper permissions.
 """
 
-import os
-import sys
-import grp
-import time
-import signal
-import logging
 import datetime
+import grp
+import logging
+import os
 import platform
+import signal
 import subprocess
-from pathlib import Path
-from typing import Optional, TextIO, List, Any, Dict
+import sys
+import time
 from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, Dict, List, Optional, TextIO
 
-from nilrt_snac import logger, SNACError, Errors
+from nilrt_snac import Errors, logger, SNACError
 
 __all__ = ["LogSession", "logging_context", "run_with_logging"]
 
@@ -95,7 +95,7 @@ class TeeStream:
 
 def create_log_directory() -> None:
     """Create the log directory with proper permissions.
-    
+
     Raises:
         SNACError: If directory creation fails due to permissions or other errors
     """
@@ -105,13 +105,10 @@ def create_log_directory() -> None:
         raise SNACError(
             f"Cannot create log directory {LOG_DIR}: Permission denied. "
             f"Root privileges required.",
-            Errors.EX_USAGE
+            Errors.EX_USAGE,
         ) from e
     except OSError as e:
-        raise SNACError(
-            f"Failed to create log directory {LOG_DIR}: {e}",
-            Errors.EX_ERROR
-        ) from e
+        raise SNACError(f"Failed to create log directory {LOG_DIR}: {e}", Errors.EX_ERROR) from e
 
     # Set directory permissions
     os.chmod(LOG_DIR, DIR_PERMISSIONS)
@@ -307,7 +304,9 @@ def logging_context(command: str, args: List[str]):
         for attempt in range(1, 7):  # Try 6 times (initial + 5 retries)
             try:
                 fd = os.open(
-                    log_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, LOG_PERMISSIONS  # Fail if exists
+                    log_path,
+                    os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+                    LOG_PERMISSIONS,  # Fail if exists
                 )
                 break  # Successfully opened
             except FileExistsError:
@@ -321,10 +320,9 @@ def logging_context(command: str, args: List[str]):
                         "This may indicate rapid successive executions or timestamp collision."
                     )
                     raise SNACError(
-                        f"Cannot create log file (already exists): {log_path}",
-                        Errors.EX_ERROR
+                        f"Cannot create log file (already exists): {log_path}", Errors.EX_ERROR
                     )
-        
+
         log_file = os.fdopen(fd, "w", encoding="utf-8")
 
         # Set group ownership

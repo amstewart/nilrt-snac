@@ -1,19 +1,19 @@
 """nilrt-snac entry points."""
 
 import argparse
+import configparser
 import importlib.metadata
 import logging
 import sys
-import configparser
 from contextlib import ExitStack
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from nilrt_snac.pre_reqs import check_euid_root, verify_prereqs
-from nilrt_snac.opkg import opkg_helper
-from nilrt_snac.configs import CONFIGS
 from nilrt_snac import Errors, logger, SNACError
+from nilrt_snac.configs import CONFIGS
 from nilrt_snac.log import logging_context
+from nilrt_snac.opkg import opkg_helper
+from nilrt_snac.pre_reqs import check_euid_root, verify_prereqs
 
 __all__ = ["main"]
 

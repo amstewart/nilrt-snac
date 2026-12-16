@@ -1,11 +1,10 @@
 import argparse
 import textwrap
 
+from nilrt_snac import logger
 from nilrt_snac.configs.base_config import BaseConfig
 from nilrt_snac.configs.config_file import ConfigFile
 from nilrt_snac.log import run_with_logging
-
-from nilrt_snac import logger
 
 __all__ = ["WIFIConfig"]
 
@@ -19,18 +18,14 @@ class WIFIConfig(BaseConfig):
         config_file = ConfigFile("/etc/modprobe.d/snac_blacklist.conf")
         dry_run: bool = args.dry_run
         if not config_file.contains_exact("install cfg80211 /bin/true"):
-            config_file.add(
-                textwrap.dedent(
-                    """
+            config_file.add(textwrap.dedent("""
                     # Do not allow WiFi connections
                     # We cannot use the blacklist keyword because they will still be loaded
                     # when another module depends on them. This will prevent the modules from
                     # being loaded along with any modules that depends on them.
                     install cfg80211 /bin/true
                     install mac80211 /bin/true
-                    """
-                )
-            )
+                    """))
 
         config_file.save(dry_run)
         if not dry_run:

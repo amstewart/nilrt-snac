@@ -7,9 +7,9 @@ import textwrap
 from typing import List, Optional
 
 from nilrt_snac import logger
-from nilrt_snac.configs.base_config import BaseConfig
 from nilrt_snac.common import check_group_ownership, check_owner, check_permissions, cmd
-from nilrt_snac.configs.config_file import EqualsDelimitedConfigFile, ConfigFile
+from nilrt_snac.configs.base_config import BaseConfig
+from nilrt_snac.configs.config_file import ConfigFile, EqualsDelimitedConfigFile
 from nilrt_snac.opkg import opkg_helper
 
 __all__ = ["AuditdConfig"]
@@ -32,8 +32,7 @@ def ensure_groups_exist(groups: List[str], dry_run: bool) -> None:
 
 
 def format_email_template_text(audit_email: str) -> str:
-    return textwrap.dedent(
-        """\
+    return textwrap.dedent("""\
     #!/usr/bin/perl
     use strict;
     use warnings;
@@ -71,8 +70,7 @@ def format_email_template_text(audit_email: str) -> str:
     $smtp->dataend()
         or die "Error ending data: $!";
     $smtp->quit;
-    """
-    ).format(audit_email=audit_email)
+    """).format(audit_email=audit_email)
 
 
 def is_valid_email(email: Optional[str]) -> bool:
@@ -158,14 +156,12 @@ class AuditdConfig(BaseConfig):
 
             audit_email_conf_file = ConfigFile(self.audit_email_conf_path)
             if not audit_email_conf_file.exists():
-                audit_email_config = textwrap.dedent(
-                    """\
+                audit_email_config = textwrap.dedent("""\
                 active = yes
                 direction = out
                 path = {audit_rule_script_path}
                 type = always
-                """
-                ).format(audit_rule_script_path=str(self.audit_email_rule_path))
+                """).format(audit_rule_script_path=str(self.audit_email_rule_path))
 
                 audit_email_conf_file.add(audit_email_config)
                 # Under dry run, the sudo group may not exist yet, and save() ignores the owner.
@@ -189,15 +185,13 @@ class AuditdConfig(BaseConfig):
         # Set the appropriate permissions to allow only root and the 'adm' group to write/read
         init_log_permissions_file = ConfigFile(self.init_log_permissions_path)
         if not init_log_permissions_file.exists():
-            init_log_permissions_script = textwrap.dedent(
-                """\
+            init_log_permissions_script = textwrap.dedent("""\
             #!/bin/sh
             chmod 770 {log_path}
             chown root:adm {log_path}
             setfacl -d -m g:adm:rwx {log_path}
             setfacl -d -m o::0 {log_path}
-            """
-            ).format(log_path=str(self.log_path))
+            """).format(log_path=str(self.log_path))
 
             init_log_permissions_file.add(init_log_permissions_script)
             init_log_permissions_file.chmod(0o700)

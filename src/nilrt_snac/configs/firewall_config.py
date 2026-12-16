@@ -3,10 +3,9 @@ import pathlib
 import subprocess
 import time
 
+from nilrt_snac import logger
 from nilrt_snac.configs.base_config import BaseConfig
 from nilrt_snac.log import run_with_logging
-
-from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper
 
 __all__ = ["FirewallConfig"]
@@ -85,8 +84,7 @@ def declared_dropin_services(open_d: pathlib.Path = DROPINS_OPEN_D) -> list:
         if marker.name.startswith(".") or not marker.is_file():
             continue
         declared = [
-            "".join(line.split("#", 1)[0].split())
-            for line in marker.read_text().splitlines()
+            "".join(line.split("#", 1)[0].split()) for line in marker.read_text().splitlines()
         ]
         declared = [svc for svc in declared if svc]
         if not declared:

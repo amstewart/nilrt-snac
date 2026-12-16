@@ -5,20 +5,18 @@ import textwrap
 
 from nilrt_snac import logger
 from nilrt_snac.configs.base_config import BaseConfig
-from nilrt_snac.configs.config_file import EqualsDelimitedConfigFile, ConfigFile
+from nilrt_snac.configs.config_file import ConfigFile, EqualsDelimitedConfigFile
 from nilrt_snac.log import run_with_logging
 from nilrt_snac.opkg import opkg_helper
 
 __all__ = ["WireguardConfig"]
 
-IFPLUGD_BLOCK = textwrap.dedent(
-    """
+IFPLUGD_BLOCK = textwrap.dedent("""
 
     # This assignment block is managed by the nilrt-snac package.
     ARGS_wglv0="$ARGS --no-auto"
     # endblock
-    """
-)
+    """)
 # Matches one managed ifplugd block and the blank lines before it. Relies on
 # the MULTILINE flag that ConfigFile.update() applies.
 IFPLUGD_BLOCK_RE = (

@@ -1,11 +1,10 @@
 import argparse
 import subprocess
 
+from nilrt_snac import logger
 from nilrt_snac.configs.base_config import BaseConfig
 from nilrt_snac.log import run_with_logging
 from nilrt_snac.opkg import opkg_helper as opkg
-
-from nilrt_snac import logger
 
 __all__ = ["ConsoleConfig"]
 
@@ -20,7 +19,9 @@ class ConsoleConfig(BaseConfig):
         if not args.dry_run:
             logger.debug("Disabling console access...")
             run_with_logging(
-                "nirtcfg", "--set", "section=systemsettings,token=consoleout.enabled,value=False",
+                "nirtcfg",
+                "--set",
+                "section=systemsettings,token=consoleout.enabled,value=False",
                 check=True,
             )
 

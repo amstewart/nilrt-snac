@@ -1,10 +1,9 @@
 import argparse
 import textwrap
 
+from nilrt_snac import logger
 from nilrt_snac.configs.base_config import BaseConfig
 from nilrt_snac.configs.config_file import ConfigFile
-
-from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper
 
 __all__ = ["PWQualityConfig"]
@@ -29,12 +28,10 @@ class PWQualityConfig(BaseConfig):
         if not config_file.contains("password.*requisite.*pam_pwquality.so.*retry=3"):
             config_file.update(
                 r"(.*here are the per-package modules.*)",
-                textwrap.dedent(
-                    r"""
+                textwrap.dedent(r"""
                     # check for password complexity
                     password	requisite	pam_pwquality.so retry=3
-                    \1"""
-                ),
+                    \1"""),
             )
 
         config_file.save(dry_run)

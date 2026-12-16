@@ -18,9 +18,9 @@ from nilrt_snac.configs.sudo_config import SudoConfig
 from nilrt_snac.configs.sysapi_config import SysAPIConfig
 from nilrt_snac.configs.syslog_ng_config import SyslogConfig
 from nilrt_snac.configs.tmux_config import TmuxConfig
+from nilrt_snac.configs.usbguard_config import USBGuardConfig
 from nilrt_snac.configs.wifi_config import WIFIConfig
 from nilrt_snac.configs.wireguard_config import WireguardConfig
-from nilrt_snac.configs.usbguard_config import USBGuardConfig
 
 __all__ = ["CONFIGS"]
 

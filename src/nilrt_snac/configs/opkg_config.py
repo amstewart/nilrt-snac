@@ -2,12 +2,11 @@ import argparse
 import pathlib
 import textwrap
 
+from nilrt_snac import logger
 from nilrt_snac.configs.base_config import BaseConfig
 from nilrt_snac.configs.config_file import ConfigFile
 from nilrt_snac.log import run_with_logging
-
-from nilrt_snac import logger
-from nilrt_snac.opkg import OPKG_SNAC_CONF, opkg_helper
+from nilrt_snac.opkg import opkg_helper, OPKG_SNAC_CONF
 
 __all__ = ["OPKGConfig"]
 
@@ -24,14 +23,10 @@ class OPKGConfig(BaseConfig):
         dry_run: bool = args.dry_run
 
         if not snac_config_file.contains_exact("option autoremove 1"):
-            snac_config_file.add(
-                textwrap.dedent(
-                    """
+            snac_config_file.add(textwrap.dedent("""
                     # NILRT SNAC configuration opkg runparts. Do not hand-edit.
                     option autoremove 1
-                    """
-                )
-            )
+                    """))
 
         if pathlib.Path("/etc/opkg/NI-dist.conf").exists():
             logger.debug("Removing unsupported package feeds...")

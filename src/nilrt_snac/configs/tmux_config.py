@@ -1,10 +1,9 @@
 import argparse
 import textwrap
 
+from nilrt_snac import logger
 from nilrt_snac.configs.base_config import BaseConfig
 from nilrt_snac.configs.config_file import ConfigFile
-
-from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper
 
 __all__ = ["TmuxConfig"]
@@ -25,28 +24,20 @@ class TmuxConfig(BaseConfig):
         self._opkg_helper.install("tmux")
 
         if not snac_config_file.exists():
-            snac_config_file.add(
-                textwrap.dedent(
-                    """
+            snac_config_file.add(textwrap.dedent("""
                     # NILRT SNAC configuration tmux-snac.conf. Do not hand-edit.
                     set -g lock-after-time 900
-                    """
-                )
-            )
+                    """))
 
         if not profile_file.exists():
-            profile_file.add(
-                textwrap.dedent(
-                    """
+            profile_file.add(textwrap.dedent("""
                     # NILRT SNAC configuration tmux.sh. Do not hand-edit.
                     if [ "$PS1" ]; then
                         parent=$(ps -o ppid= -p $$)
                         name=$(ps -o comm= -p $parent)
                         case "$name" in (sshd|login) exec tmux ;; esac
                     fi
-                    """
-                )
-            )
+                    """))
 
         snac_config_file.save(dry_run)
         profile_file.save(dry_run)

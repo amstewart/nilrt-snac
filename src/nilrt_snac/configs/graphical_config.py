@@ -1,10 +1,9 @@
 from argparse import Namespace
 
+from nilrt_snac import logger
 from nilrt_snac.configs.base_config import BaseConfig
 from nilrt_snac.log import run_with_logging
 from nilrt_snac.opkg import opkg_helper as opkg
-
-from nilrt_snac import logger
 
 __all__ = ["GraphicalConfig"]
 
@@ -20,7 +19,9 @@ class GraphicalConfig(BaseConfig):
         if not args.dry_run:
             logger.debug("Disabling the embedded UI...")
             run_with_logging(
-                "nirtcfg", "--set", "section=systemsettings,token=ui.enabled,value=False",
+                "nirtcfg",
+                "--set",
+                "section=systemsettings,token=ui.enabled,value=False",
                 check=True,
             )
 

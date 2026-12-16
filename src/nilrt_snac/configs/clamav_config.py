@@ -2,10 +2,9 @@ import argparse
 import os
 import pathlib
 
+from nilrt_snac import logger
 from nilrt_snac.configs.base_config import BaseConfig
 from nilrt_snac.configs.config_file import ConfigFile
-
-from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper
 
 __all__ = ["ClamAVConfig"]
@@ -26,24 +25,33 @@ class ClamAVConfig(BaseConfig):
     def configure(self, args: argparse.Namespace) -> None:
         """ClamAV must be installed manually by the user."""
         # Check if any ClamAV package is installed
-        installed_packages = [pkg for pkg in self.package_names if self._opkg_helper.is_installed(pkg)]
+        installed_packages = [
+            pkg for pkg in self.package_names if self._opkg_helper.is_installed(pkg)
+        ]
         if not installed_packages:
             print("ClamAV configuration: Manual installation required")
 
     def verify(self, args: argparse.Namespace) -> bool:
         """Verify ClamAV configuration if any ClamAV package is installed."""
         # Check if any ClamAV package is installed
-        installed_packages = [pkg for pkg in self.package_names if self._opkg_helper.is_installed(pkg)]
-        
+        installed_packages = [
+            pkg for pkg in self.package_names if self._opkg_helper.is_installed(pkg)
+        ]
+
         if installed_packages:
             print("Verifying clamav configuration...")
             valid = True
-            
+
             if self._opkg_helper.is_installed("clamav-freshclam"):
                 # Check DNS configuration (critical for freshclam)
-                if not os.path.exists(self.resolv_conf_path) or os.path.getsize(self.resolv_conf_path) == 0:
+                if (
+                    not os.path.exists(self.resolv_conf_path)
+                    or os.path.getsize(self.resolv_conf_path) == 0
+                ):
                     logger.error(f"DNS not configured: {self.resolv_conf_path} is empty or missing")
-                    logger.error("freshclam will fail without DNS. Configure network/DNS before running freshclam.")
+                    logger.error(
+                        "freshclam will fail without DNS. Configure network/DNS before running freshclam."
+                    )
                     valid = False
 
             # Check clamd configuration file (only if daemon package is installed)
@@ -70,7 +78,9 @@ class ClamAVConfig(BaseConfig):
                 valid = False
             else:
                 # Check for signature files (typically .cvd or .cld files)
-                signature_files = list(virus_db_dir.glob("*.cvd")) + list(virus_db_dir.glob("*.cld"))
+                signature_files = list(virus_db_dir.glob("*.cvd")) + list(
+                    virus_db_dir.glob("*.cld")
+                )
                 if not signature_files:
                     logger.error(f"No ClamAV signature files found in {self.virus_db_path}")
                     logger.error("Run 'freshclam' to download virus signatures")
@@ -84,7 +94,9 @@ class ClamAVConfig(BaseConfig):
                         valid = False
 
             if valid:
-                logger.info(f"ClamAV verification passed. Found packages: {', '.join(installed_packages)}")
+                logger.info(
+                    f"ClamAV verification passed. Found packages: {', '.join(installed_packages)}"
+                )
 
             return valid
         else:

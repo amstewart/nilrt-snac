@@ -4,11 +4,10 @@ import re
 import subprocess
 from typing import Optional, Tuple
 
+from nilrt_snac import Errors, logger, SNACError
 from nilrt_snac.common import read_os_release
 from nilrt_snac.log import run_with_logging
 from nilrt_snac.opkg import opkg_helper
-
-from nilrt_snac import Errors, SNACError, logger
 
 __all__ = ["check_euid_root", "verify_prereqs"]
 
@@ -39,6 +38,7 @@ def check_euid_root():
     logger.debug("Checking EUID")
     if os.geteuid() != 0:
         raise SNACError("This script must be run as root.", Errors.EX_BAD_ENVIRONMENT)
+
 
 # Check that the script isn't executing within a safemode context
 def check_runmode():

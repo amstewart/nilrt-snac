@@ -1,9 +1,9 @@
 import argparse
 
 from nilrt_snac import logger
+from nilrt_snac.common import check_owner, cmd
 from nilrt_snac.configs.base_config import BaseConfig
 from nilrt_snac.configs.config_file import ConfigFile
-from nilrt_snac.common import check_owner, cmd
 from nilrt_snac.opkg import opkg_helper
 
 __all__ = ["SyslogConfig"]
@@ -36,7 +36,9 @@ class SyslogConfig(BaseConfig):
             logrotate_conf.save(dry_run)
 
         logrotate_dmesg_conf = ConfigFile(self.logrotate_dmesg_conf_path)
-        if logrotate_dmesg_conf.exists() and not logrotate_dmesg_conf.contains(self.logrotate_su_directive):
+        if logrotate_dmesg_conf.exists() and not logrotate_dmesg_conf.contains(
+            self.logrotate_su_directive
+        ):
             logger.debug("Adding 'su root adm' directive to logrotate-dmesg.conf...")
             logrotate_dmesg_conf.update(
                 r"(\n/var/log/dmesg)",
