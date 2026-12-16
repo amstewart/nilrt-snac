@@ -50,7 +50,7 @@ class WireguardQuickConfig():
         for peer in self.peers:
             lines.append("\n[Peer]")
             lines.append(f"PublicKey = {peer.public_key}")
-            lines.append(f"AllowedIPs = {", ".join(str(peer.allowed_ips))}")
+            lines.append(f"AllowedIPs = {', '.join(str(ip) for ip in peer.allowed_ips)}")
         return "\n".join(lines)
 
 
