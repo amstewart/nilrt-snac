@@ -34,14 +34,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * ``nilrt-snac --dry-run configure`` no longer creates a missing ``adm`` or ``sudo`` group. It logs the groups it would create instead. (#111)
 * ``nilrt-snac configure`` installs the ``nilrt-snac-conflicts`` package again, which keeps opkg from installing packages that SNAC forbids. The new ``conflicts`` module installs it, and can be disabled in ``/etc/snac/snac.conf``. If opkg can't install it, ``configure`` fails with an error that points to the opkg output, and says to remove any installed packages that opkg reports it conflicts with. ``nilrt-snac verify`` now fails if ``nilrt-snac-conflicts`` is not installed. (#111)
 * ``make install`` no longer fails in the source tarball that ``make dist`` builds, and installs the same files as from a git checkout. It now installs only the integration tests, not ``tests/unit`` or ``tests/system``. (#111)
-* ``nilrt-snac`` now ignores inline ``#`` comments in ``/etc/snac/snac.conf``. Previously, uncommenting a module line from ``snac.conf.example``, as its header says to, made ``configure`` and ``verify`` fail with an invalid-value error. (#111)
-* ``nilrt-snac configure`` now adds ``action_mail_acct`` to ``/etc/audit/auditd.conf`` if the file has no such line, and updates the recipient in an existing ``/etc/audit/audit_email_alert.pl``, keeping its SMTP settings. Previously, the address was not written in either case, so ``verify`` failed, or alerts kept going to the old address. (#111)
-* ``nilrt-snac verify`` now checks that files are owned by ``root`` by looking up the owner's user name. Previously it looked the UID up as a group ID, and crashed with a ``KeyError`` when a file was owned by a UID that no group has. (#111)
-
-
-### Security
-
-* ``nilrt-snac configure`` doesn't write the contents of ``/etc/audit/audit_email_alert.pl``, which can contain the SMTP password, to the console or to the ``/var/log/nilrt-snac`` log, even with ``-v``. (#111)
 
 
 ## [3.2.0] - 2026-09-24
