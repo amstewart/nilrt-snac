@@ -34,7 +34,7 @@ def _parse_version(version: str) -> Optional[Tuple[int, ...]]:
 
 # Check that the effective UID of this bash script is root (UID 0)
 def _check_euid_root():
-    print("Checking EUID")
+    logger.debug("Checking EUID")
     if os.geteuid() != 0:
         raise SNACError("This script must be run as root.", Errors.EX_BAD_ENVIRONMENT)
 

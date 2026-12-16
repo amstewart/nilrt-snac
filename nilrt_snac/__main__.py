@@ -4,11 +4,11 @@ import argparse
 import logging
 import sys
 import configparser
-from contextlib import nullcontext
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from nilrt_snac._pre_reqs import verify_prereqs
+from nilrt_snac._pre_reqs import _check_euid_root, verify_prereqs
 from nilrt_snac.opkg import opkg_helper
 from nilrt_snac._configs import CONFIGS
 from nilrt_snac import Errors, logger, SNACError, __version__
@@ -225,9 +225,17 @@ def main(  # noqa: D103 - Missing docstring in public function (auto-generated n
         enable_logging = False
 
     # Wrap execution in logging context if enabled
-    cm = logging_context(args.cmd, argv[1:]) if enable_logging else nullcontext(None)
     ret_val = Errors.EX_OK
-    with cm as log_session:
+    with ExitStack() as stack:
+        log_session = None
+        if enable_logging:
+            try:
+                # Only root can create the log, so check for root before opening it.
+                _check_euid_root()
+                log_session = stack.enter_context(logging_context(args.cmd, argv[1:]))
+            except SNACError as e:
+                logger.error(e)
+                return e.return_code
         # Log the invocation inside the logging context, so that it reaches the log file.
         logger.debug("nilrt-snac %s", __version__)
         logger.debug("Arguments: %s", args)
