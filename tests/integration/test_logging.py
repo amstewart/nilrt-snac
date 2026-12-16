@@ -210,26 +210,17 @@ def test_verify_no_log_flag(nilrt_snac_cli):
 
 
 @pytest.mark.skipif(os.geteuid() != 0, reason="This test requires root privileges")
-def test_configure_dry_run_creates_log(nilrt_snac_cli):
-    """Test that configure --dry-run creates a log file."""
+def test_configure_dry_run_writes_no_log(nilrt_snac_cli):
+    """Test that configure --dry-run writes no log file."""
+    initial_logs = set(LOG_DIR.glob("configure-*.log")) if LOG_DIR.exists() else set()
+
     # Run configure in dry-run mode with -y to avoid interactive prompt
     proc = nilrt_snac_cli.run(["--dry-run", "configure", "-y", "--audit-email", "test@example.com"])
 
-    # Check that log location was printed
-    assert "Log saved to:" in proc.stdout, "configure --dry-run did not print log location"
+    assert "Log saved to:" not in proc.stdout, "configure --dry-run printed a log location"
 
-    # Extract and verify log path
-    match = re.search(r"Log saved to: (.+)", proc.stdout)
-    assert match, "Could not parse log path from output"
-    log_path = Path(match.group(1).strip())
-
-    # Verify log file exists
-    assert log_path.exists(), f"Log file does not exist: {log_path}"
-
-    # Verify filename format (with microseconds)
-    assert re.match(
-        r"configure-\d{8}-\d{6}-\d{6}\.log", log_path.name
-    ), f"Log filename has incorrect format: {log_path.name}"
+    final_logs = set(LOG_DIR.glob("configure-*.log")) if LOG_DIR.exists() else set()
+    assert final_logs == initial_logs, f"configure --dry-run wrote logs: {final_logs - initial_logs}"
 
 
 @pytest.mark.skipif(os.geteuid() != 0, reason="This test requires root privileges")

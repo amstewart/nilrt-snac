@@ -157,7 +157,8 @@ def _parse_args(argv: List[str]) -> argparse.Namespace:
     verify_parser.add_argument(
         "--log",
         action="store_true",
-        help="Enable logging to /var/log/nilrt-snac (disabled by default for verify)",
+        help="Enable logging to /var/log/nilrt-snac (disabled by default for verify; "
+        "ignored with --dry-run)",
     )
     _add_force_argument(verify_parser)
     verify_parser.set_defaults(func=_verify)
@@ -222,6 +223,14 @@ def main(  # noqa: D103 - Missing docstring in public function (auto-generated n
     elif args.cmd == "verify":
         enable_logging = args.log
     else:
+        enable_logging = False
+
+    # A dry run must not change the system, so it never writes a log.
+    if args.dry_run and enable_logging:
+        if args.cmd == "verify":
+            logger.warning("--log is ignored with --dry-run; no log is written.")
+        else:
+            logger.info("dry-run: No log is written.")
         enable_logging = False
 
     # Wrap execution in logging context if enabled

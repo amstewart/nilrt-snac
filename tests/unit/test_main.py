@@ -1,5 +1,6 @@
 """Tests for main(), the nilrt-snac entry point."""
 
+import logging
 import os
 from unittest.mock import Mock
 
@@ -107,3 +108,28 @@ def test_main_as_root_writes_log(monkeypatch, capsys, fake_config, log_dir, argv
     assert fake_config.calls == [argv[0]]
     # The root check logs at debug level only.
     assert "Checking EUID" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "argv, notice",
+    [
+        (["configure", "-y"], "dry-run: No log is written."),
+        (["configure", "-y", "--no-log"], None),
+        (["verify", "--log"], "--log is ignored with --dry-run; no log is written."),
+        (["verify"], None),
+    ],
+    ids=["configure", "configure-no-log", "verify-log", "verify"],
+)
+@pytest.mark.parametrize("euid", [0, 500], ids=["root", "user"])
+def test_main_dry_run_writes_no_log(
+    monkeypatch, caplog, fake_config, log_dir, argv, notice, euid
+):
+    _set_euid(monkeypatch, euid)
+    caplog.set_level(logging.INFO, logger="nilrt_snac")
+
+    assert snac_main.main(["nilrt-snac", "--dry-run", *argv]) == Errors.EX_OK
+    notices = [m for m in caplog.messages if "log is written" in m]
+    assert notices == ([notice] if notice else [])
+    assert not log_dir.exists()
+    assert fake_config.calls == [argv[0]]
+    opkg_helper._run.assert_not_called()
