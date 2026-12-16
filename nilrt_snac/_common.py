@@ -1,6 +1,7 @@
 import grp
 import os
 import pathlib
+import pwd
 import shlex
 import stat
 from typing import Dict, Optional
@@ -21,10 +22,12 @@ def _check_group_ownership(path: str, group: str) -> bool:
 
 def _check_owner(path: str, owner: str) -> bool:
     "Checks if the owner of a file or directory matches the specified owner."
-    stat_info = os.stat(path)
-    uid = stat_info.st_uid
-    owner_info = grp.getgrgid(uid)
-    return owner_info.gr_name == owner
+    uid = os.stat(path).st_uid
+    try:
+        return pwd.getpwuid(uid).pw_name == owner
+    except KeyError:
+        # The UID has no user name, so it can't be the owner.
+        return False
 
 
 def _check_permissions(path: str, expected_mode: int) -> bool:
