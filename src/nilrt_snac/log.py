@@ -16,7 +16,7 @@ import sys
 import time
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Dict, List, Optional, TextIO
+from typing import List, Optional, TextIO
 
 from nilrt_snac import Errors, logger, SNACError
 

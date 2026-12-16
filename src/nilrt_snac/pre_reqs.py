@@ -1,13 +1,10 @@
 import os
 import pathlib
 import re
-import subprocess
 from typing import Optional, Tuple
 
 from nilrt_snac import Errors, logger, SNACError
 from nilrt_snac.common import read_os_release
-from nilrt_snac.log import run_with_logging
-from nilrt_snac.opkg import opkg_helper
 
 __all__ = ["check_euid_root", "verify_prereqs"]
 

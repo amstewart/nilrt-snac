@@ -389,7 +389,8 @@ class FirewallConfig(BaseConfig):
         valid: bool = True
 
         try:
-            pid: int = int(subprocess.getoutput("pidof -x /usr/sbin/firewalld"))
+            # pidof prints nothing, which int() rejects, when firewalld isn't running.
+            int(subprocess.getoutput("pidof -x /usr/sbin/firewalld"))
         except ValueError:
             logger.error(f"MISSING: running firewalld")
             valid = False

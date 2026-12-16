@@ -51,7 +51,7 @@ def get_enabled_modules(config_file_path: Path = Path("/etc/snac/snac.conf")) ->
         parser = configparser.ConfigParser(inline_comment_prefixes=("#",))
         try:
             parser.read(str(config_file_path))
-        except (configparser.MissingSectionHeaderError, configparser.ParsingError) as e:
+        except (configparser.MissingSectionHeaderError, configparser.ParsingError):
             raise SNACError(f"Malformed config file: {config_file_path}", Errors.EX_USAGE)
         if not parser.has_section("modules"):
             logger.warning(
