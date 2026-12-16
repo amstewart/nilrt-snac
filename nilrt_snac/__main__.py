@@ -36,7 +36,8 @@ def _get_enabled_modules(config_file_path: Path = Path("/etc/snac/snac.conf")) -
     enabled_modules: Dict[str, bool] = {}
     valid_names = {c.name for c in CONFIGS}
     if config_file_path.exists():
-        parser = configparser.ConfigParser()
+        # snac.conf.example documents each module with a trailing "# ..." comment.
+        parser = configparser.ConfigParser(inline_comment_prefixes=("#",))
         try:
             parser.read(str(config_file_path))
         except (configparser.MissingSectionHeaderError, configparser.ParsingError) as e:
