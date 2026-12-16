@@ -39,7 +39,7 @@ supported product is onboarded, the tunnel and SNAC's legacy port list can be re
 
 ### How SNAC configures the firewall today
 
-`_FirewallConfig.configure()`:
+`FirewallConfig.configure()`:
 1. runs `firewall-offline-cmd --reset-to-defaults`,
 2. binds `wglv0` to zone `work`,
 3. builds four policies:
@@ -222,7 +222,7 @@ Ship `/usr/lib/firewalld/policies/ni-dropins.xml`:
 
 ### 3. nilrt-snac changes (this repo)
 
-**`_FirewallConfig.configure()`**
+**`FirewallConfig.configure()`**
 * Install `ni-firewall-dropins` alongside the other firewall packages.
 * `configure` does not check the installed dropins version. nilrt-snac and `ni-firewall-dropins`
   ship in the same feed, and the recipe dependency above keeps them in step.
@@ -239,7 +239,7 @@ Ship `/usr/lib/firewalld/policies/ni-dropins.xml`:
 * Keep `work-in` and its legacy list unchanged. It is the transition path for products that are not
   yet onboarded.
 
-**`_FirewallConfig.verify()`**
+**`FirewallConfig.verify()`**
 * Add these checks:
   * policy `ni-dropins` exists;
   * its ingress zones are exactly {`public`, `work`};
