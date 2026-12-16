@@ -1,5 +1,6 @@
 from typing import List
 
+from nilrt_snac._configs._aide_config import _AIDEConfig
 from nilrt_snac._configs._auditd_config import _AuditdConfig
 from nilrt_snac._configs._base_config import _BaseConfig
 from nilrt_snac._configs._clamav_config import _ClamAVConfig
@@ -39,4 +40,6 @@ CONFIGS: List[_BaseConfig] = [
     _SyslogConfig(),
     _USBGuardConfig(),
     _ClamAVConfig(),
+    # Last, so the AIDE baseline it rebuilds includes every other module's changes.
+    _AIDEConfig(),
 ]
