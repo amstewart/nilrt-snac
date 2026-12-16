@@ -6,6 +6,23 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Fetch all history so that git-describe works
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          # The Python of NILRT targets. Linting the tests needs 3.12 or later.
+          python-version: "3.14"
+      - name: install the linter
+        run: python -m pip install --group lint
+      - run: make lint
+
   make-workflows:
     runs-on: ubuntu-latest
 
