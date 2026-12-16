@@ -39,7 +39,9 @@ Read these before making non-trivial changes:
 * [src/](src/): the Python package, and the installed non-Python files: the [nilrt-snac.sh](src/nilrt-snac.sh) bash wrapper (installed as `nilrt-snac`), the `snac.conf` example, WireGuard and firewalld files, and the `nilrt-snac-conflicts` meta-IPK.
 * [tests/unit/](tests/unit/): pytest suite of pure Python logic, run from the source tree on any system by `make check` and by CI.
 * [tests/integration/](tests/integration/): pytest suite, installed alongside the package so it can run on a target.
-* [tests/system/](tests/system/): manual harnesses (a firewalld network-namespace test, a Windows-host WireGuard fixture). Not run by CI.
+* [tests/system/](tests/system/): manual harnesses, not run by CI.
+  [configure-verify.sh](tests/system/configure-verify.sh) installs the working tree on a NILRT target over SSH, runs `configure`, reboots the target and runs `verify` (see [CONTRIBUTING.md](CONTRIBUTING.md#system-test)).
+  The others are a firewalld network-namespace test and a Windows-host WireGuard fixture.
   `make install` installs them, because NI's acceptance tests run `remote-test-firewall.sh` on the target, from the installed tree.
   See [Choosing a test suite](#choosing-a-test-suite).
 
@@ -106,6 +108,7 @@ If you change how either one makes the version, change the other to match.
 Except for `make check`, never run `nilrt-snac`, or any of the tests, on a development machine or on any distro other than NILRT.
 This includes `verify`, `--dry-run`, and single integration or system test files: they make major changes to system state.
 Run them only on a NILRT testbench, where `make install && make installcheck` installs the package and runs the integration suite.
+[configure-verify.sh](tests/system/configure-verify.sh) is the exception: it runs on the development machine, but only reconfigures the NILRT testbench it is given over SSH.
 If you have no testbench, say that the integration tests were not run; never claim they passed.
 Never run `make install` without `DESTDIR` outside a testbench.
 
