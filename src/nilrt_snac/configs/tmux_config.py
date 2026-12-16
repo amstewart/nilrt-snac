@@ -7,6 +7,8 @@ from nilrt_snac.configs.config_file import ConfigFile
 from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper
 
+__all__ = ["TmuxConfig"]
+
 
 class TmuxConfig(BaseConfig):
     def __init__(self):

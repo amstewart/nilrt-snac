@@ -8,6 +8,15 @@ from typing import Dict, Optional
 
 from nilrt_snac.log import run_with_logging
 
+__all__ = [
+    "check_group_ownership",
+    "check_owner",
+    "check_permissions",
+    "cmd",
+    "get_distro",
+    "read_os_release",
+]
+
 OS_RELEASE_PATH = pathlib.Path("/etc/os-release")
 
 

@@ -6,6 +6,8 @@ from nilrt_snac.opkg import opkg_helper as opkg
 
 from nilrt_snac import logger
 
+__all__ = ["GraphicalConfig"]
+
 
 class GraphicalConfig(BaseConfig):
     """The graphical configuration for SNAC is to deconfigure the X11, embedded UI, and other components that are useful only when using the graphical UI."""

@@ -10,6 +10,8 @@ from nilrt_snac.configs.base_config import BaseConfig
 from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper
 
+__all__ = ["AIDEConfig"]
+
 # An uncommented cron entry that runs aide-check as root, on a time schedule or an "@"
 # schedule other than @reboot. The fields of a time schedule aren't validated.
 AIDE_CHECK_ENTRY_RE = re.compile(

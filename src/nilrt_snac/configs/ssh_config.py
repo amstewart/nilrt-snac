@@ -5,6 +5,8 @@ from nilrt_snac.configs.config_file import ConfigFile
 
 from nilrt_snac import logger
 
+__all__ = ["SshConfig"]
+
 
 class SshConfig(BaseConfig):
     def __init__(self):

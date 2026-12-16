@@ -9,6 +9,8 @@ from nilrt_snac.log import run_with_logging
 from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper
 
+__all__ = ["FirewallConfig"]
+
 # Policy that ni-firewall-dropins ships and opens declared services in.
 DROPINS_POLICY = "ni-dropins"
 DROPINS_OPEN_D = pathlib.Path("/etc/ni/firewall/open.d")

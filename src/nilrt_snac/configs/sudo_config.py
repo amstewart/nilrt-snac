@@ -6,6 +6,8 @@ from nilrt_snac.configs.config_file import ConfigFile
 
 from nilrt_snac import logger
 
+__all__ = ["SudoConfig"]
+
 
 class SudoConfig(BaseConfig):
     def __init__(self):

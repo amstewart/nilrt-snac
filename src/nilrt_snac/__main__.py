@@ -15,6 +15,8 @@ from nilrt_snac.configs import CONFIGS
 from nilrt_snac import Errors, logger, SNACError
 from nilrt_snac.log import logging_context
 
+__all__ = ["main"]
+
 PROG_NAME = "nilrt-snac"
 VERSION_DESCRIPTION = """\
 nilrt-snac {version}

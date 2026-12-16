@@ -8,6 +8,8 @@ from nilrt_snac.configs.config_file import EqualsDelimitedConfigFile
 from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper
 
+__all__ = ["USBGuardConfig"]
+
 
 class USBGuardConfig(BaseConfig):
     """USBGuard configuration handler."""

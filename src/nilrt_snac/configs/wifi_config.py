@@ -7,6 +7,8 @@ from nilrt_snac.log import run_with_logging
 
 from nilrt_snac import logger
 
+__all__ = ["WIFIConfig"]
+
 
 class WIFIConfig(BaseConfig):
     def __init__(self):

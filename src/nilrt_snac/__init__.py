@@ -4,6 +4,8 @@ import logging
 import pathlib
 from enum import IntEnum
 
+__all__ = ["Errors", "SNACError", "SNAC_DATA_DIR", "logger"]
+
 SNAC_DATA_DIR = pathlib.Path(__file__).resolve().parents[3] / "share" / "nilrt-snac"
 
 logger = logging.getLogger(__package__)

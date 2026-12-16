@@ -9,6 +9,8 @@ from typing import Union
 
 from nilrt_snac import logger
 
+__all__ = ["ConfigFile", "EqualsDelimitedConfigFile"]
+
 
 class ConfigFile:
     """Helper class to read/write and update configuration files."""

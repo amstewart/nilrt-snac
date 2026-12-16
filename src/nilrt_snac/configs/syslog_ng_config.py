@@ -6,6 +6,8 @@ from nilrt_snac.configs.config_file import ConfigFile
 from nilrt_snac.common import check_owner, cmd
 from nilrt_snac.opkg import opkg_helper
 
+__all__ = ["SyslogConfig"]
+
 
 class SyslogConfig(BaseConfig):
     def __init__(self):

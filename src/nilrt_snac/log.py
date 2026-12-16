@@ -20,6 +20,8 @@ from contextlib import contextmanager
 
 from nilrt_snac import logger, SNACError, Errors
 
+__all__ = ["LogSession", "logging_context", "run_with_logging"]
+
 LOG_DIR = Path("/var/log/nilrt-snac")
 LOG_PERMISSIONS = 0o640  # owner: rw, group: r, others: none
 LOG_GROUP = "adm"

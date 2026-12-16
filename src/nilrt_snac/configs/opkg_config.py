@@ -9,6 +9,8 @@ from nilrt_snac.log import run_with_logging
 from nilrt_snac import logger
 from nilrt_snac.opkg import OPKG_SNAC_CONF, opkg_helper
 
+__all__ = ["OPKGConfig"]
+
 
 class OPKGConfig(BaseConfig):
     def __init__(self):

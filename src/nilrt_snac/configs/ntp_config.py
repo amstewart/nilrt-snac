@@ -8,6 +8,8 @@ from nilrt_snac.log import run_with_logging
 from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper
 
+__all__ = ["NTPConfig"]
+
 NI_NTP_SERVER_RE = re.escape("natinst.pool.ntp.org")
 
 

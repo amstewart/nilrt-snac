@@ -12,6 +12,8 @@ from nilrt_snac.common import check_group_ownership, check_owner, check_permissi
 from nilrt_snac.configs.config_file import EqualsDelimitedConfigFile, ConfigFile
 from nilrt_snac.opkg import opkg_helper
 
+__all__ = ["AuditdConfig"]
+
 # The recipient line of the audit_email_alert.pl template.
 ALERT_RECIPIENT_RE = r"^([ \t]*my[ \t]+\$to[ \t]*=[ \t]*)'[^'\n]*'([ \t]*;)"
 

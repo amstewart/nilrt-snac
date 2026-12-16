@@ -1,6 +1,8 @@
 import argparse
 from abc import ABC, abstractmethod
 
+__all__ = ["BaseConfig"]
+
 
 class BaseConfig(ABC):
 

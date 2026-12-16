@@ -7,6 +7,8 @@ from nilrt_snac import logger
 from nilrt_snac.common import get_distro
 from nilrt_snac.log import run_with_logging
 
+__all__ = ["OPKG_SNAC_CONF", "OpkgHelper", "opkg_helper"]
+
 OPKG_SNAC_CONF = "/etc/opkg/snac.conf"
 
 

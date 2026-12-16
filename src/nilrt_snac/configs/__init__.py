@@ -22,6 +22,8 @@ from nilrt_snac.configs.wifi_config import WIFIConfig
 from nilrt_snac.configs.wireguard_config import WireguardConfig
 from nilrt_snac.configs.usbguard_config import USBGuardConfig
 
+__all__ = ["CONFIGS"]
+
 CONFIGS: List[BaseConfig] = [
     NTPConfig(),
     OPKGConfig(),

@@ -7,6 +7,8 @@ from nilrt_snac.opkg import opkg_helper as opkg
 
 from nilrt_snac import logger
 
+__all__ = ["ConsoleConfig"]
+
 
 class ConsoleConfig(BaseConfig):
     def __init__(self):

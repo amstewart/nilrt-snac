@@ -9,6 +9,8 @@ from nilrt_snac.configs.config_file import EqualsDelimitedConfigFile, ConfigFile
 from nilrt_snac.log import run_with_logging
 from nilrt_snac.opkg import opkg_helper
 
+__all__ = ["WireguardConfig"]
+
 IFPLUGD_BLOCK = textwrap.dedent(
     """
 

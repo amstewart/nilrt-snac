@@ -10,6 +10,8 @@ from nilrt_snac.opkg import opkg_helper
 
 from nilrt_snac import Errors, SNACError, logger
 
+__all__ = ["check_euid_root", "verify_prereqs"]
+
 # SNAC changes the system based on assumptions about the state of a specific
 # OS release, so only run on these versions unless the user passes --force.
 SUPPORTED_OS_ID = "nilrt"
