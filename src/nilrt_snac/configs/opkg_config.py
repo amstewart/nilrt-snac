@@ -2,22 +2,22 @@ import argparse
 import pathlib
 import textwrap
 
-from nilrt_snac.configs.base_config import _BaseConfig
-from nilrt_snac.configs.config_file import _ConfigFile
+from nilrt_snac.configs.base_config import BaseConfig
+from nilrt_snac.configs.config_file import ConfigFile
 from nilrt_snac.log import run_with_logging
 
 from nilrt_snac import logger
 from nilrt_snac.opkg import OPKG_SNAC_CONF, opkg_helper
 
 
-class _OPKGConfig(_BaseConfig):
+class OPKGConfig(BaseConfig):
     def __init__(self):
         super().__init__("opkg")
         self._opkg_helper = opkg_helper
 
     def configure(self, args: argparse.Namespace) -> None:
         print("Configuring opkg...")
-        snac_config_file = _ConfigFile(OPKG_SNAC_CONF)
+        snac_config_file = ConfigFile(OPKG_SNAC_CONF)
         snac_config_file.chmod(0o644)
         dry_run: bool = args.dry_run
 
@@ -41,7 +41,7 @@ class _OPKGConfig(_BaseConfig):
 
     def verify(self, args: argparse.Namespace) -> bool:
         print("Verifying opkg configuration...")
-        snac_config_file = _ConfigFile(OPKG_SNAC_CONF)
+        snac_config_file = ConfigFile(OPKG_SNAC_CONF)
         valid = True
         if not snac_config_file.exists():
             valid = False

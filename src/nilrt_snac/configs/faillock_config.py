@@ -1,12 +1,12 @@
 import argparse
 
-from nilrt_snac.configs.base_config import _BaseConfig
+from nilrt_snac.configs.base_config import BaseConfig
 
 from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper
 
 
-class _FaillockConfig(_BaseConfig):
+class FaillockConfig(BaseConfig):
     def __init__(self):
         super().__init__("faillock")
         self._opkg_helper = opkg_helper

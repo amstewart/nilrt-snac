@@ -14,7 +14,7 @@ from nilrt_snac.configs import firewall_config
 
 
 def test_configure_dry_run_logs_package_installs(caplog):
-    config = firewall_config._FirewallConfig()
+    config = firewall_config.FirewallConfig()
     packages = [
         "firewalld",
         "firewalld-offline-cmd",
@@ -28,8 +28,8 @@ def test_configure_dry_run_logs_package_installs(caplog):
         patch.object(config._opkg_helper, "_dry_run", True, create=True),
         patch.object(config._opkg_helper, "_installed_packages", []),
         patch.object(opkg, "run_with_logging") as package_command,
-        patch.object(firewall_config, "_offlinecmd") as offlinecmd,
-        patch.object(firewall_config, "_cmd") as cmd,
+        patch.object(firewall_config, "offlinecmd") as offlinecmd,
+        patch.object(firewall_config, "cmd") as cmd,
         patch.object(firewall_config, "run_with_logging") as system_command,
     ):
         config.configure(argparse.Namespace(dry_run=True))
@@ -45,7 +45,7 @@ def test_configure_dry_run_logs_package_installs(caplog):
 
 
 def test_configure_allows_ni_orb_rpc_server():
-    config = firewall_config._FirewallConfig()
+    config = firewall_config.FirewallConfig()
     calls = []
     system_calls = []
 
@@ -58,8 +58,8 @@ def test_configure_allows_ni_orb_rpc_server():
 
     with (
         patch.object(config._opkg_helper, "install"),
-        patch.object(firewall_config, "_offlinecmd", side_effect=offlinecmd),
-        patch.object(firewall_config, "_cmd"),
+        patch.object(firewall_config, "offlinecmd", side_effect=offlinecmd),
+        patch.object(firewall_config, "cmd"),
         patch.object(firewall_config, "run_with_logging", side_effect=run_with_logging),
         patch.object(
             firewall_config.subprocess,
@@ -110,26 +110,26 @@ def test_configure_allows_ni_orb_rpc_server():
 
 
 def test_verify_fails_when_firewall_is_disabled():
-    config = firewall_config._FirewallConfig()
+    config = firewall_config.FirewallConfig()
     with (
         patch.object(
             firewall_config.subprocess,
             "getoutput",
             side_effect=["123", "false"],
         ),
-        patch.object(firewall_config, "_cmd"),
-        patch.object(firewall_config, "_check_target", return_value=True),
-        patch.object(firewall_config, "_check_service", return_value=True),
-        patch.object(firewall_config, "_check_service_info", return_value=True),
-        patch.object(firewall_config, "_check_dropins", return_value=True),
-        patch.object(firewall_config, "_check_core_services_not_public", return_value=True),
-        patch.object(firewall_config, "_check_http_egress_blocked", return_value=True),
+        patch.object(firewall_config, "cmd"),
+        patch.object(firewall_config, "check_target", return_value=True),
+        patch.object(firewall_config, "check_service", return_value=True),
+        patch.object(firewall_config, "check_service_info", return_value=True),
+        patch.object(firewall_config, "check_dropins", return_value=True),
+        patch.object(firewall_config, "check_core_services_not_public", return_value=True),
+        patch.object(firewall_config, "check_http_egress_blocked", return_value=True),
     ):
         assert not config.verify(argparse.Namespace())
 
 
 def test_verify_fails_without_raising_when_firewalld_not_running(caplog):
-    config = firewall_config._FirewallConfig()
+    config = firewall_config.FirewallConfig()
     not_running = subprocess.CalledProcessError(252, ["firewall-cmd", "-q", "--check-config"])
     with (
         patch.object(
@@ -137,13 +137,13 @@ def test_verify_fails_without_raising_when_firewalld_not_running(caplog):
             "getoutput",
             side_effect=["", "false"],
         ),
-        patch.object(firewall_config, "_cmd", side_effect=not_running),
-        patch.object(firewall_config, "_check_target", return_value=True),
-        patch.object(firewall_config, "_check_service", return_value=True),
-        patch.object(firewall_config, "_check_service_info", return_value=True),
-        patch.object(firewall_config, "_check_dropins", return_value=True),
-        patch.object(firewall_config, "_check_core_services_not_public", return_value=True),
-        patch.object(firewall_config, "_check_http_egress_blocked", return_value=True),
+        patch.object(firewall_config, "cmd", side_effect=not_running),
+        patch.object(firewall_config, "check_target", return_value=True),
+        patch.object(firewall_config, "check_service", return_value=True),
+        patch.object(firewall_config, "check_service_info", return_value=True),
+        patch.object(firewall_config, "check_dropins", return_value=True),
+        patch.object(firewall_config, "check_core_services_not_public", return_value=True),
+        patch.object(firewall_config, "check_http_egress_blocked", return_value=True),
     ):
         assert not config.verify(argparse.Namespace())
 
@@ -153,7 +153,7 @@ def test_verify_fails_without_raising_when_firewalld_not_running(caplog):
 
 def _configure_recording_order(apply_returncode=0):
     """Runs configure() with firewalld mocked out; returns the ordered calls."""
-    config = firewall_config._FirewallConfig()
+    config = firewall_config.FirewallConfig()
     events = []
 
     def run_with_logging(*args, **kwargs):
@@ -164,11 +164,11 @@ def _configure_recording_order(apply_returncode=0):
 
     with (
         patch.object(config._opkg_helper, "install"),
-        patch.object(firewall_config, "_offlinecmd",
+        patch.object(firewall_config, "offlinecmd",
                      side_effect=lambda *a: events.append(("offline", a))),
-        patch.object(firewall_config, "_cmd", side_effect=lambda *a: events.append(("cmd", a))),
+        patch.object(firewall_config, "cmd", side_effect=lambda *a: events.append(("cmd", a))),
         patch.object(firewall_config, "run_with_logging", side_effect=run_with_logging),
-        patch.object(firewall_config, "_firewalld_is_running", return_value=True),
+        patch.object(firewall_config, "firewalld_is_running", return_value=True),
     ):
         config.configure(argparse.Namespace(dry_run=False))
     return events
@@ -216,7 +216,7 @@ def test_declared_dropin_services_matches_ni_firewall_apply(tmp_path):
     (tmp_path / ".hidden").write_text("ssh\n")
     (tmp_path / "subdir").mkdir()
 
-    assert firewall_config._declared_dropin_services(tmp_path) == [
+    assert firewall_config.declared_dropin_services(tmp_path) == [
         "opcua",
         "modbus",
         "dnp3",
@@ -225,7 +225,7 @@ def test_declared_dropin_services_matches_ni_firewall_apply(tmp_path):
 
 
 def test_declared_dropin_services_without_open_d(tmp_path):
-    assert firewall_config._declared_dropin_services(tmp_path / "missing") == []
+    assert firewall_config.declared_dropin_services(tmp_path / "missing") == []
 
 
 def _policy_info_output(services="modbus opcua", ingress="public work", egress="HOST",
@@ -242,7 +242,7 @@ GOOD_RUNTIME = _policy_info_output(header="ni-dropins (active)")
 
 def _check_dropins_with(permanent=GOOD_PERMANENT, runtime=GOOD_RUNTIME, running=True,
                         declared=("opcua", "modbus")):
-    """Runs _check_dropins() against --info-policy output for each configuration;
+    """Runs check_dropins() against --info-policy output for each configuration;
     None means firewalld does not know the policy there.
     """
     commands = []
@@ -256,10 +256,10 @@ def _check_dropins_with(permanent=GOOD_PERMANENT, runtime=GOOD_RUNTIME, running=
 
     with (
         patch.object(firewall_config.subprocess, "getstatusoutput", side_effect=getstatusoutput),
-        patch.object(firewall_config, "_declared_dropin_services", return_value=list(declared)),
-        patch.object(firewall_config, "_firewalld_is_running", return_value=running),
+        patch.object(firewall_config, "declared_dropin_services", return_value=list(declared)),
+        patch.object(firewall_config, "firewalld_is_running", return_value=running),
     ):
-        result = firewall_config._check_dropins()
+        result = firewall_config.check_dropins()
     return result, commands
 
 
@@ -321,7 +321,7 @@ def test_check_dropins_fails_on_wrong_policy_wiring(view, wrong, caplog):
 
 def _check_core_services_with(permanent="dhcpv6-client ssh", runtime="dhcpv6-client ssh",
                               running=True):
-    """Runs _check_core_services_not_public(); an output of None makes that
+    """Runs check_core_services_not_public(); an output of None makes that
     configuration's query fail.
     """
     commands = []
@@ -335,9 +335,9 @@ def _check_core_services_with(permanent="dhcpv6-client ssh", runtime="dhcpv6-cli
 
     with (
         patch.object(firewall_config.subprocess, "getstatusoutput", side_effect=getstatusoutput),
-        patch.object(firewall_config, "_firewalld_is_running", return_value=running),
+        patch.object(firewall_config, "firewalld_is_running", return_value=running),
     ):
-        result = firewall_config._check_core_services_not_public()
+        result = firewall_config.check_core_services_not_public()
     return result, commands
 
 
@@ -393,7 +393,7 @@ GOOD_EGRESS = ("dns https", "")
 
 
 def _check_http_egress_with(permanent=GOOD_EGRESS, runtime=GOOD_EGRESS, running=True):
-    """Runs _check_http_egress_blocked() with every policy reporting the given
+    """Runs check_http_egress_blocked() with every policy reporting the given
     (services, ports); None makes that configuration's query fail.
     """
     commands = []
@@ -416,9 +416,9 @@ def _check_http_egress_with(permanent=GOOD_EGRESS, runtime=GOOD_EGRESS, running=
 
     with (
         patch.object(firewall_config.subprocess, "getstatusoutput", side_effect=getstatusoutput),
-        patch.object(firewall_config, "_firewalld_is_running", return_value=running),
+        patch.object(firewall_config, "firewalld_is_running", return_value=running),
     ):
-        result = firewall_config._check_http_egress_blocked()
+        result = firewall_config.check_http_egress_blocked()
     return result, commands
 
 

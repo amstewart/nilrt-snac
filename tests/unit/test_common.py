@@ -5,7 +5,7 @@ import os
 import pwd
 from unittest.mock import patch
 
-from nilrt_snac.common import _check_owner
+from nilrt_snac.common import check_owner
 
 
 def _passwd(name: str, uid: int) -> pwd.struct_passwd:
@@ -19,8 +19,8 @@ def test_check_owner_matches_user_name(tmp_path):
     # A group with the same number and another name must not affect the result.
     with patch("pwd.getpwuid", return_value=_passwd("alice", uid)), \
             patch("grp.getgrgid", return_value=grp.struct_group(("bob", "x", uid, []))):
-        assert _check_owner(str(path), "alice") is True
-        assert _check_owner(str(path), "bob") is False
+        assert check_owner(str(path), "alice") is True
+        assert check_owner(str(path), "bob") is False
 
 
 def test_check_owner_unknown_uid(tmp_path):
@@ -28,4 +28,4 @@ def test_check_owner_unknown_uid(tmp_path):
     path.write_text("")
     with patch("pwd.getpwuid", side_effect=KeyError("getpwuid(): uid not found")), \
             patch("grp.getgrgid", side_effect=KeyError("getgrgid(): gid not found")):
-        assert _check_owner(str(path), "root") is False
+        assert check_owner(str(path), "root") is False

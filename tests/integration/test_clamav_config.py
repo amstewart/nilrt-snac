@@ -7,7 +7,7 @@ import tempfile
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
-from nilrt_snac.configs.clamav_config import _ClamAVConfig
+from nilrt_snac.configs.clamav_config import ClamAVConfig
 
 
 class TestClamAVConfig:
@@ -15,7 +15,7 @@ class TestClamAVConfig:
 
     def test_configure_not_installed(self):
         """Test configure method when ClamAV is not installed."""
-        config = _ClamAVConfig()
+        config = ClamAVConfig()
 
         # Mock opkg_helper to return False for all packages
         with patch.object(config._opkg_helper, "is_installed", return_value=False):
@@ -26,7 +26,7 @@ class TestClamAVConfig:
 
     def test_verify_not_installed(self):
         """Test verify method when ClamAV is not installed - should pass."""
-        config = _ClamAVConfig()
+        config = ClamAVConfig()
 
         # Mock opkg_helper to return False for all packages
         with patch.object(config._opkg_helper, "is_installed", return_value=False):
@@ -44,7 +44,7 @@ class TestClamAVConfig:
 
     def test_verify_installed_missing_config_files(self):
         """Test verify when ClamAV is installed but config files missing."""
-        config = _ClamAVConfig()
+        config = ClamAVConfig()
 
         # Mock opkg_helper to return True for one ClamAV package
         with patch.object(config._opkg_helper, "is_installed") as mock_installed:
@@ -58,7 +58,7 @@ class TestClamAVConfig:
 
     def test_verify_installed_with_valid_config(self):
         """Test verify method when ClamAV installed with valid config."""
-        config = _ClamAVConfig()
+        config = ClamAVConfig()
 
         with tempfile.TemporaryDirectory() as tmpdir:
             # Create temporary config files and database directory
@@ -96,7 +96,7 @@ class TestClamAVConfig:
 
     def test_verify_installed_empty_config_files(self):
         """Test verify method when ClamAV config files exist but empty."""
-        config = _ClamAVConfig()
+        config = ClamAVConfig()
 
         with tempfile.TemporaryDirectory() as tmpdir:
             # Create temporary empty config files
@@ -130,7 +130,7 @@ class TestClamAVConfig:
 
     def test_verify_installed_no_signatures(self):
         """Test verify when ClamAV installed but no signature files exist."""
-        config = _ClamAVConfig()
+        config = ClamAVConfig()
 
         with tempfile.TemporaryDirectory() as tmpdir:
             # Create temporary config files and database directory

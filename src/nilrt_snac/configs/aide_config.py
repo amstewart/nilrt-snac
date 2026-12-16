@@ -5,21 +5,21 @@ import pathlib
 import re
 import subprocess
 
-from nilrt_snac.configs.base_config import _BaseConfig
+from nilrt_snac.configs.base_config import BaseConfig
 
 from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper
 
 # An uncommented cron entry that runs aide-check as root, on a time schedule or an "@"
 # schedule other than @reboot. The fields of a time schedule aren't validated.
-_AIDE_CHECK_ENTRY_RE = re.compile(
+AIDE_CHECK_ENTRY_RE = re.compile(
     r"^[ \t]*(?!#)(?:@(?:yearly|annually|monthly|weekly|daily|midnight|hourly)|(?:\S+[ \t]+){4}\S+)"
     r"[ \t]+root[ \t]+/usr/sbin/aide-check[ \t]*$",
     re.MULTILINE,
 )
 
 
-class _AIDEConfig(_BaseConfig):
+class AIDEConfig(BaseConfig):
     """AIDE (Advanced Intrusion Detection Environment) configuration handler."""
 
     def __init__(self):
@@ -113,7 +113,7 @@ class _AIDEConfig(_BaseConfig):
             text = self.cron_job_path.read_text(errors="replace")
         except OSError:
             return False
-        return _AIDE_CHECK_ENTRY_RE.search(text) is not None
+        return AIDE_CHECK_ENTRY_RE.search(text) is not None
 
     def _aide_init_starts_at_boot(self) -> bool:
         try:

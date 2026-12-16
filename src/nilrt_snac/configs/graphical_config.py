@@ -1,13 +1,13 @@
 from argparse import Namespace
 
-from nilrt_snac.configs.base_config import _BaseConfig
+from nilrt_snac.configs.base_config import BaseConfig
 from nilrt_snac.log import run_with_logging
 from nilrt_snac.opkg import opkg_helper as opkg
 
 from nilrt_snac import logger
 
 
-class _GraphicalConfig(_BaseConfig):
+class GraphicalConfig(BaseConfig):
     """The graphical configuration for SNAC is to deconfigure the X11, embedded UI, and other components that are useful only when using the graphical UI."""
 
     def __init__(self):

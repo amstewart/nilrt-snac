@@ -26,7 +26,7 @@ PostUp = wg set %i private-key /etc/wireguard/wglv0.privatekey
 
 @pytest.fixture
 def fake_root(tmp_path):
-    """Redirect every config file path used by _WireguardConfig under tmp_path."""
+    """Redirect every config file path used by WireguardConfig under tmp_path."""
     (tmp_path / "etc" / "wireguard").mkdir(parents=True)
     (tmp_path / "etc" / "ifplugd").mkdir(parents=True)
 
@@ -38,10 +38,10 @@ def fake_root(tmp_path):
             return subprocess.CompletedProcess(argv, 0, stdout=b"genkey\n")
         return subprocess.CompletedProcess(argv, 0, stdout=f"pub({kwargs['input']})\n")
 
-    config = wireguard_config._WireguardConfig()
+    config = wireguard_config.WireguardConfig()
     with (
         patch.object(
-            wireguard_config, "_ConfigFile", side_effect=rooted(wireguard_config._ConfigFile)
+            wireguard_config, "ConfigFile", side_effect=rooted(wireguard_config.ConfigFile)
         ),
         patch.object(
             wireguard_config,
@@ -75,7 +75,7 @@ def test_configure_adds_one_ifplugd_block_across_runs(fake_root):
 
 def test_configure_collapses_duplicate_ifplugd_blocks(fake_root):
     config, ifplugd_conf, _ = fake_root
-    block = wireguard_config._IFPLUGD_BLOCK
+    block = wireguard_config.IFPLUGD_BLOCK
     ifplugd_conf.write_text(IFPLUGD_CONF + block * 3)
 
     _configure(config)

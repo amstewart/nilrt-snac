@@ -1,7 +1,7 @@
 import argparse
 import subprocess
 
-from nilrt_snac.configs.base_config import _BaseConfig
+from nilrt_snac.configs.base_config import BaseConfig
 
 from nilrt_snac import Errors, logger, SNAC_DATA_DIR, SNACError
 from nilrt_snac.opkg import opkg_helper
@@ -10,7 +10,7 @@ PACKAGE = "nilrt-snac-conflicts"
 IPK_PATH = SNAC_DATA_DIR / f"{PACKAGE}.ipk"
 
 
-class _ConflictsConfig(_BaseConfig):
+class ConflictsConfig(BaseConfig):
     """Install the nilrt-snac-conflicts meta-package.
 
     The package conflicts with packages that SNAC forbids, so that opkg refuses to install them

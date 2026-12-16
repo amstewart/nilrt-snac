@@ -1,12 +1,12 @@
 import argparse
 
-from nilrt_snac.configs.base_config import _BaseConfig
-from nilrt_snac.configs.config_file import _ConfigFile
+from nilrt_snac.configs.base_config import BaseConfig
+from nilrt_snac.configs.config_file import ConfigFile
 
 from nilrt_snac import logger
 
 
-class _SshConfig(_BaseConfig):
+class SshConfig(BaseConfig):
     def __init__(self):
         super().__init__("ssh")
         self.ssh_config_path = "/etc/ssh/sshd_config"
@@ -16,8 +16,8 @@ class _SshConfig(_BaseConfig):
         self.tmout = "TMOUT=600"
 
     def configure(self, args: argparse.Namespace) -> None:
-        sshd_config_file = _ConfigFile(self.ssh_config_path)
-        tmout_config_file = _ConfigFile(self.tmout_config_path)
+        sshd_config_file = ConfigFile(self.ssh_config_path)
+        tmout_config_file = ConfigFile(self.tmout_config_path)
         dry_run: bool = args.dry_run
 
         if not sshd_config_file.contains_exact(self.client_alive_interval):
@@ -42,8 +42,8 @@ class _SshConfig(_BaseConfig):
 
     def verify(self, args: argparse.Namespace) -> bool:
         print("Verifying ssh configuration...")
-        sshd_config_file = _ConfigFile("/etc/ssh/sshd_config")
-        tmout_config_file = _ConfigFile("/etc/profile.d/tmout.sh")
+        sshd_config_file = ConfigFile("/etc/ssh/sshd_config")
+        tmout_config_file = ConfigFile("/etc/profile.d/tmout.sh")
         valid = True
         if not sshd_config_file.exists():
             valid = False

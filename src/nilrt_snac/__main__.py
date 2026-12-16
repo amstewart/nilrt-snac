@@ -9,7 +9,7 @@ from contextlib import ExitStack
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from nilrt_snac.pre_reqs import _check_euid_root, verify_prereqs
+from nilrt_snac.pre_reqs import check_euid_root, verify_prereqs
 from nilrt_snac.opkg import opkg_helper
 from nilrt_snac.configs import CONFIGS
 from nilrt_snac import Errors, logger, SNACError
@@ -32,7 +32,7 @@ WARNING_MESSAGE: str = """\
 """
 
 
-def _get_version() -> str:
+def get_version() -> str:
     """Return the version of the installed nilrt-snac package, or "unknown" without metadata."""
     try:
         return importlib.metadata.version("nilrt-snac")
@@ -40,7 +40,7 @@ def _get_version() -> str:
         return "unknown"
 
 
-def _get_enabled_modules(config_file_path: Path = Path("/etc/snac/snac.conf")) -> Dict[str, bool]:
+def get_enabled_modules(config_file_path: Path = Path("/etc/snac/snac.conf")) -> Dict[str, bool]:
     """Read the config file and return a dict of module enabled states. Strict validation and error reporting."""
     enabled_modules: Dict[str, bool] = {}
     valid_names = {c.name for c in CONFIGS}
@@ -73,7 +73,7 @@ def _get_enabled_modules(config_file_path: Path = Path("/etc/snac/snac.conf")) -
     return enabled_modules
 
 
-def _configure(args: argparse.Namespace) -> int:
+def configure(args: argparse.Namespace) -> int:
     """Configure SNAC mode."""
     sys.stderr.write(WARNING_MESSAGE)
 
@@ -89,7 +89,7 @@ def _configure(args: argparse.Namespace) -> int:
     opkg_helper.update()
 
     # Read /etc/snac/snac.conf for module enable/disable
-    enabled_modules = _get_enabled_modules()
+    enabled_modules = get_enabled_modules()
 
     for config in CONFIGS:
         enabled = enabled_modules.get(config.name, True)
@@ -103,13 +103,13 @@ def _configure(args: argparse.Namespace) -> int:
     return Errors.EX_OK
 
 
-def _verify(args: argparse.Namespace) -> int:
+def verify(args: argparse.Namespace) -> int:
     """Configure SNAC mode."""
     print("Validating SNAC mode.")
     valid = True
 
     # Read /etc/snac/snac.conf for module enable/disable
-    enabled_modules = _get_enabled_modules()
+    enabled_modules = get_enabled_modules()
 
     for config in CONFIGS:
         enabled = enabled_modules.get(config.name, True)
@@ -124,7 +124,7 @@ def _verify(args: argparse.Namespace) -> int:
     return Errors.EX_OK
 
 
-def _add_force_argument(parser: argparse.ArgumentParser) -> None:
+def add_force_argument(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--force",
         action="store_true",
@@ -132,7 +132,7 @@ def _add_force_argument(parser: argparse.ArgumentParser) -> None:
     )
 
 
-def _parse_args(argv: List[str]) -> argparse.Namespace:
+def parse_args(argv: List[str]) -> argparse.Namespace:
     """Top level entry point for the command line interface."""
     parser = argparse.ArgumentParser(
         description="Utility for enabling SNAC mode on NI Linux RT.",
@@ -159,8 +159,8 @@ def _parse_args(argv: List[str]) -> argparse.Namespace:
         action="store_true",
         help="Disable automatic logging to /var/log/nilrt-snac",
     )
-    _add_force_argument(configure_parser)
-    configure_parser.set_defaults(func=_configure)
+    add_force_argument(configure_parser)
+    configure_parser.set_defaults(func=configure)
 
     verify_parser = subparsers.add_parser("verify", help="Verify SNAC mode configured correctly")
     verify_parser.add_argument(
@@ -169,8 +169,8 @@ def _parse_args(argv: List[str]) -> argparse.Namespace:
         help="Enable logging to /var/log/nilrt-snac (disabled by default for verify; "
         "ignored with --dry-run)",
     )
-    _add_force_argument(verify_parser)
-    verify_parser.set_defaults(func=_verify)
+    add_force_argument(verify_parser)
+    verify_parser.set_defaults(func=verify)
 
     debug_group = parser.add_argument_group("Debug")
     debug_group.add_argument(
@@ -204,7 +204,7 @@ def main(  # noqa: D103 - Missing docstring in public function (auto-generated n
 ):
     if argv is None:
         argv = sys.argv
-    args = _parse_args(argv[1:])
+    args = parse_args(argv[1:])
 
     log_level = logging.INFO
     if args.verbose:
@@ -217,7 +217,7 @@ def main(  # noqa: D103 - Missing docstring in public function (auto-generated n
     opkg_helper.set_dry_run(args.dry_run)
 
     if args.version:
-        print(VERSION_DESCRIPTION.format(version=_get_version()))
+        print(VERSION_DESCRIPTION.format(version=get_version()))
         return Errors.EX_OK
 
     if args.cmd is None:
@@ -249,13 +249,13 @@ def main(  # noqa: D103 - Missing docstring in public function (auto-generated n
         if enable_logging:
             try:
                 # Only root can create the log, so check for root before opening it.
-                _check_euid_root()
+                check_euid_root()
                 log_session = stack.enter_context(logging_context(args.cmd, argv[1:]))
             except SNACError as e:
                 logger.error(e)
                 return e.return_code
         # Log the invocation inside the logging context, so that it reaches the log file.
-        logger.debug("nilrt-snac %s", _get_version())
+        logger.debug("nilrt-snac %s", get_version())
         logger.debug("Arguments: %s", args)
         try:
             verify_prereqs(dry_run=args.dry_run, force=args.force)

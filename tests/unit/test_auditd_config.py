@@ -12,7 +12,7 @@ from unittest.mock import patch
 import pytest
 
 from nilrt_snac.configs import auditd_config
-from nilrt_snac.configs.auditd_config import _AuditdConfig, is_valid_email
+from nilrt_snac.configs.auditd_config import AuditdConfig, is_valid_email
 from nilrt_snac.configs.config_file import EqualsDelimitedConfigFile
 
 HOSTNAME = "NI-cRIO-9030-01234567"
@@ -36,14 +36,14 @@ def groups() -> Dict[str, int]:
 
 @pytest.fixture
 def cmd():
-    with patch.object(auditd_config, "_cmd") as cmd:
+    with patch.object(auditd_config, "cmd") as cmd:
         yield cmd
 
 
 @pytest.fixture
 def auditd(tmp_path: pathlib.Path, groups: Dict[str, int], cmd):
-    """An _AuditdConfig for a system under tmp_path, where auditd is installed."""
-    config = _AuditdConfig()
+    """An AuditdConfig for a system under tmp_path, where auditd is installed."""
+    config = AuditdConfig()
     config.log_path = tmp_path / "log"
     config.log_path.mkdir()
     config.audit_config_path = tmp_path / "auditd.conf"
@@ -71,17 +71,17 @@ def auditd(tmp_path: pathlib.Path, groups: Dict[str, int], cmd):
 
 
 def _configure(
-    config: _AuditdConfig, audit_email: Optional[str] = None, yes: bool = True,
+    config: AuditdConfig, audit_email: Optional[str] = None, yes: bool = True,
     dry_run: bool = False,
 ) -> None:
     config.configure(argparse.Namespace(audit_email=audit_email, yes=yes, dry_run=dry_run))
 
 
-def _action_mail_acct(config: _AuditdConfig) -> str:
+def _action_mail_acct(config: AuditdConfig) -> str:
     return EqualsDelimitedConfigFile(config.audit_config_path).get("action_mail_acct")
 
 
-def _alert_recipient_set_to(config: _AuditdConfig, email: str) -> bool:
+def _alert_recipient_set_to(config: AuditdConfig, email: str) -> bool:
     return f"my $to = '{email}';" in config.audit_email_rule_path.read_text()
 
 
@@ -198,7 +198,7 @@ def test_configure_dry_run_does_not_create_missing_group(auditd, cmd, groups, ca
     assert not auditd.audit_email_conf_path.exists()
 
 
-def _customized_alert_script(config: _AuditdConfig, email: str) -> str:
+def _customized_alert_script(config: AuditdConfig, email: str) -> str:
     """The alert script for email, with SMTP settings filled in as a user would."""
     script = auditd_config.format_email_template_text(email)
     script = script.replace("smtp.yourisp.com", "smtp.example.com")

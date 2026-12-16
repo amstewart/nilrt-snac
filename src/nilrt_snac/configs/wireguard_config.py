@@ -4,12 +4,12 @@ import subprocess
 import textwrap
 
 from nilrt_snac import logger
-from nilrt_snac.configs.base_config import _BaseConfig
-from nilrt_snac.configs.config_file import EqualsDelimitedConfigFile, _ConfigFile
+from nilrt_snac.configs.base_config import BaseConfig
+from nilrt_snac.configs.config_file import EqualsDelimitedConfigFile, ConfigFile
 from nilrt_snac.log import run_with_logging
 from nilrt_snac.opkg import opkg_helper
 
-_IFPLUGD_BLOCK = textwrap.dedent(
+IFPLUGD_BLOCK = textwrap.dedent(
     """
 
     # This assignment block is managed by the nilrt-snac package.
@@ -18,15 +18,15 @@ _IFPLUGD_BLOCK = textwrap.dedent(
     """
 )
 # Matches one managed ifplugd block and the blank lines before it. Relies on
-# the MULTILINE flag that _ConfigFile.update() applies.
-_IFPLUGD_BLOCK_RE = (
+# the MULTILINE flag that ConfigFile.update() applies.
+IFPLUGD_BLOCK_RE = (
     r"(?:^\n)*# This assignment block is managed by the nilrt-snac package\.\n"
     r"ARGS_wglv0=[^\n]*\n"
     r"# endblock\n?"
 )
 
 
-class _WireguardConfig(_BaseConfig):
+class WireguardConfig(BaseConfig):
     def __init__(self):
         super().__init__("wireguard")
         self._sysconnf_path = pathlib.Path("/etc/wireguard")
@@ -35,18 +35,18 @@ class _WireguardConfig(_BaseConfig):
     def configure(self, args: argparse.Namespace) -> None:
         print("Installing wireguard-tools...")
         config_file = EqualsDelimitedConfigFile(self._sysconnf_path / "wglv0.conf")
-        private_key = _ConfigFile(self._sysconnf_path / "wglv0.privatekey")
-        public_key = _ConfigFile(self._sysconnf_path / "wglv0.publickey")
-        ifplug_conf = _ConfigFile("/etc/ifplugd/ifplugd.conf")
+        private_key = ConfigFile(self._sysconnf_path / "wglv0.privatekey")
+        public_key = ConfigFile(self._sysconnf_path / "wglv0.publickey")
+        ifplug_conf = ConfigFile("/etc/ifplugd/ifplugd.conf")
         dry_run: bool = args.dry_run
 
         self._opkg_helper.install("wireguard-tools")
 
         # Earlier versions appended a new managed block on every run. Keep only
         # the last one, which is the one ifplugd honors.
-        ifplug_conf.update(rf"(?:{_IFPLUGD_BLOCK_RE})(?=[\s\S]*{_IFPLUGD_BLOCK_RE})", "")
+        ifplug_conf.update(rf"(?:{IFPLUGD_BLOCK_RE})(?=[\s\S]*{IFPLUGD_BLOCK_RE})", "")
         if not ifplug_conf.contains("^ARGS_wglv0="):
-            ifplug_conf.add(_IFPLUGD_BLOCK)
+            ifplug_conf.add(IFPLUGD_BLOCK)
 
         # The PostUp hook in wglv0.conf loads the private key from its key file,
         # so that file must always be populated. Seed it from an inline
@@ -98,10 +98,10 @@ class _WireguardConfig(_BaseConfig):
 
     def verify(self, args: argparse.Namespace) -> bool:
         print("Verifying wireguard configuration...")
-        config_file = _ConfigFile(self._sysconnf_path / "wglv0.conf")
-        private_key = _ConfigFile(self._sysconnf_path / "wglv0.privatekey")
-        public_key = _ConfigFile(self._sysconnf_path / "wglv0.publickey")
-        ifplug_conf = _ConfigFile("/etc/ifplugd/ifplugd.conf")
+        config_file = ConfigFile(self._sysconnf_path / "wglv0.conf")
+        private_key = ConfigFile(self._sysconnf_path / "wglv0.privatekey")
+        public_key = ConfigFile(self._sysconnf_path / "wglv0.publickey")
+        ifplug_conf = ConfigFile("/etc/ifplugd/ifplugd.conf")
         valid = True
         if not self._opkg_helper.is_installed("wireguard-tools"):
             valid = False

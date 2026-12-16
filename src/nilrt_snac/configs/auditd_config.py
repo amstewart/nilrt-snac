@@ -7,9 +7,9 @@ import textwrap
 from typing import List, Optional
 
 from nilrt_snac import logger
-from nilrt_snac.configs.base_config import _BaseConfig
-from nilrt_snac.common import _check_group_ownership, _check_owner, _check_permissions, _cmd
-from nilrt_snac.configs.config_file import EqualsDelimitedConfigFile, _ConfigFile
+from nilrt_snac.configs.base_config import BaseConfig
+from nilrt_snac.common import check_group_ownership, check_owner, check_permissions, cmd
+from nilrt_snac.configs.config_file import EqualsDelimitedConfigFile, ConfigFile
 from nilrt_snac.opkg import opkg_helper
 
 # The recipient line of the audit_email_alert.pl template.
@@ -25,7 +25,7 @@ def ensure_groups_exist(groups: List[str], dry_run: bool) -> None:
             if dry_run:
                 logger.info(f"dry-run: Would create group {group}.")
                 continue
-            _cmd("groupadd", group)
+            cmd("groupadd", group)
             logger.info(f"Group {group} created.")
 
 
@@ -82,7 +82,7 @@ def is_valid_email(email: Optional[str]) -> bool:
     return re.fullmatch(email_regex, email) is not None
 
 
-class _AuditdConfig(_BaseConfig):
+class AuditdConfig(BaseConfig):
     def __init__(self):
         super().__init__("auditd")
         self._opkg_helper = opkg_helper
@@ -136,7 +136,7 @@ class _AuditdConfig(_BaseConfig):
                 self._opkg_helper.install("audispd-plugins")
 
             # Create template audit rule script to send email alerts
-            audit_email_rule_file = _ConfigFile(self.audit_email_rule_path)
+            audit_email_rule_file = ConfigFile(self.audit_email_rule_path)
             if not audit_email_rule_file.exists():
                 audit_email_rule_script = format_email_template_text(audit_email)
                 audit_email_rule_file.add(audit_email_rule_script)
@@ -154,7 +154,7 @@ class _AuditdConfig(_BaseConfig):
                     f"alerts don't go to {audit_email}."
                 )
 
-            audit_email_conf_file = _ConfigFile(self.audit_email_conf_path)
+            audit_email_conf_file = ConfigFile(self.audit_email_conf_path)
             if not audit_email_conf_file.exists():
                 audit_email_config = textwrap.dedent(
                     """\
@@ -181,11 +181,11 @@ class _AuditdConfig(_BaseConfig):
         if not dry_run:
             # Enable and start auditd service
             if not pathlib.Path("/etc/rc2.d/S20auditd").exists():
-                _cmd("update-rc.d", "auditd", "defaults")
-            _cmd("/etc/init.d/auditd", "restart")
+                cmd("update-rc.d", "auditd", "defaults")
+            cmd("/etc/init.d/auditd", "restart")
 
         # Set the appropriate permissions to allow only root and the 'adm' group to write/read
-        init_log_permissions_file = _ConfigFile(self.init_log_permissions_path)
+        init_log_permissions_file = ConfigFile(self.init_log_permissions_path)
         if not init_log_permissions_file.exists():
             init_log_permissions_script = textwrap.dedent(
                 """\
@@ -203,7 +203,7 @@ class _AuditdConfig(_BaseConfig):
 
             if not dry_run:
                 # Schedule the script to run at start
-                _cmd(*"update-rc.d set_log_permissions.sh start 3 S .".split())
+                cmd(*"update-rc.d set_log_permissions.sh start 3 S .".split())
 
     def verify(self, args: argparse.Namespace) -> bool:
         print("Verifying auditd configuration...")
@@ -223,24 +223,24 @@ class _AuditdConfig(_BaseConfig):
                 logger.error("MISSING: expected action_mail_acct value")
 
             # Check group ownership and permissions of auditd.conf
-            if not _check_group_ownership(str(self.audit_config_path), "sudo"):
+            if not check_group_ownership(str(self.audit_config_path), "sudo"):
                 logger.error(f"ERROR: {self.audit_config_path} is not owned by the 'sudo' group.")
                 valid = False
-            if not _check_permissions(str(self.audit_config_path), 0o660):
+            if not check_permissions(str(self.audit_config_path), 0o660):
                 logger.error(f"ERROR: {self.audit_config_path} does not have 660 permissions.")
                 valid = False
-            if not _check_owner(str(self.audit_config_path), "root"):
+            if not check_owner(str(self.audit_config_path), "root"):
                 logger.error(f"ERROR: {self.audit_config_path} is not owned by 'root'.")
                 valid = False
 
         # Check group ownership and permissions of /var/log
-        if not _check_group_ownership(str(self.log_path), "adm"):
+        if not check_group_ownership(str(self.log_path), "adm"):
             logger.error(f"ERROR: {self.log_path} is not owned by the 'adm' group.")
             valid = False
-        if not _check_permissions(str(self.log_path), 0o770):
+        if not check_permissions(str(self.log_path), 0o770):
             logger.error(f"ERROR: {self.log_path} does not have 770 permissions.")
             valid = False
-        if not _check_owner(str(self.log_path), "root"):
+        if not check_owner(str(self.log_path), "root"):
             logger.error(f"ERROR: {self.log_path} is not owned by 'root'.")
             valid = False
 

@@ -10,7 +10,7 @@ from typing import Union
 from nilrt_snac import logger
 
 
-class _ConfigFile:
+class ConfigFile:
     """Helper class to read/write and update configuration files."""
 
     def __init__(self, path: Union[pathlib.Path, str]) -> None:
@@ -106,7 +106,7 @@ class _ConfigFile:
         return bool(exact_pattern.search(self._config))
     
  
-class EqualsDelimitedConfigFile(_ConfigFile):
+class EqualsDelimitedConfigFile(ConfigFile):
     def get(self, key: str) -> str:
         """
         Return the value for the first line where the left side of '=' matches the key (ignoring whitespace).

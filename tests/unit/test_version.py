@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 
 from nilrt_snac import Errors
-from nilrt_snac.__main__ import _get_version, main
+from nilrt_snac.__main__ import get_version, main
 
 
 @pytest.fixture
@@ -34,11 +34,11 @@ def no_metadata():
 def test_version_from_metadata(installed_version):
     installed_version("3.2.0.post61+g07cdfbb88")
 
-    assert _get_version() == "3.2.0.post61+g07cdfbb88"
+    assert get_version() == "3.2.0.post61+g07cdfbb88"
 
 
 def test_version_without_metadata(no_metadata):
-    assert _get_version() == "unknown"
+    assert get_version() == "unknown"
     no_metadata.assert_called_once_with("nilrt-snac")
 
 

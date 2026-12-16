@@ -1,14 +1,14 @@
 import argparse
 import subprocess
 
-from nilrt_snac.configs.base_config import _BaseConfig
+from nilrt_snac.configs.base_config import BaseConfig
 from nilrt_snac.log import run_with_logging
 from nilrt_snac.opkg import opkg_helper as opkg
 
 from nilrt_snac import logger
 
 
-class _ConsoleConfig(_BaseConfig):
+class ConsoleConfig(BaseConfig):
     def __init__(self):
         super().__init__("console")
 

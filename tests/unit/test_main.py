@@ -30,9 +30,9 @@ def fake_config(monkeypatch):
     """Run main() with a single fake config module, and none of the system checks but root."""
     config = _FakeConfig()
     monkeypatch.setattr(snac_main, "CONFIGS", [config])
-    monkeypatch.setattr(snac_main, "_get_enabled_modules", lambda: {})
-    monkeypatch.setattr(pre_reqs, "_check_runmode", lambda: None)
-    monkeypatch.setattr(pre_reqs, "_check_os_supported", lambda force=False: None)
+    monkeypatch.setattr(snac_main, "get_enabled_modules", lambda: {})
+    monkeypatch.setattr(pre_reqs, "check_runmode", lambda: None)
+    monkeypatch.setattr(pre_reqs, "check_os_supported", lambda force=False: None)
     # main() sets the dry run mode of the opkg_helper singleton; restore it afterwards.
     monkeypatch.setattr(opkg_helper, "_dry_run", False, raising=False)
     monkeypatch.setattr(opkg_helper, "_run", Mock(return_value=""))
@@ -54,7 +54,7 @@ def log_dir(tmp_path, monkeypatch):
         log_dir.mkdir(parents=True, exist_ok=True)
 
     monkeypatch.setattr(log, "LOG_DIR", log_dir)
-    monkeypatch.setattr(log, "_create_log_directory", create_log_directory)
+    monkeypatch.setattr(log, "create_log_directory", create_log_directory)
     return log_dir
 
 
@@ -85,7 +85,7 @@ def test_main_as_non_root_fails_without_opening_log(
 def test_main_reports_error_opening_log(monkeypatch, caplog, fake_config, log_dir):
     _set_euid(monkeypatch, 0)
     error = SNACError(f"Failed to create log directory {log_dir}: boom", Errors.EX_ERROR)
-    monkeypatch.setattr(log, "_create_log_directory", Mock(side_effect=error))
+    monkeypatch.setattr(log, "create_log_directory", Mock(side_effect=error))
 
     assert snac_main.main(["nilrt-snac", "verify", "--log"]) == Errors.EX_ERROR
     assert str(error) in caplog.messages

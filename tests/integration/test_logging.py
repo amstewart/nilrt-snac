@@ -356,7 +356,7 @@ def tmp_log_dir(tmp_path, monkeypatch):
     log_dir = tmp_path / "nilrt-snac"
     monkeypatch.setattr(log, "LOG_DIR", log_dir)
     monkeypatch.setattr(
-        log, "_create_log_directory", lambda: log_dir.mkdir(parents=True, exist_ok=True)
+        log, "create_log_directory", lambda: log_dir.mkdir(parents=True, exist_ok=True)
     )
     return log_dir
 
@@ -404,7 +404,7 @@ def test_main_logs_invocation_and_exit_code(tmp_log_dir, monkeypatch):
             return False
 
     monkeypatch.setattr(snac_main, "CONFIGS", [_FailingConfig()])
-    monkeypatch.setattr(snac_main, "_get_enabled_modules", lambda: {})
+    monkeypatch.setattr(snac_main, "get_enabled_modules", lambda: {})
     monkeypatch.setattr(snac_main, "verify_prereqs", lambda **kwargs: None)
 
     # Remove pytest's handlers, so that main()'s logging.basicConfig() installs

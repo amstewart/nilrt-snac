@@ -26,7 +26,7 @@ LOG_GROUP = "adm"
 DIR_PERMISSIONS = 0o750  # owner: rwx, group: rx, others: none
 
 
-class _TeeStream:
+class TeeStream:
     """A stream that writes to multiple outputs simultaneously.
 
     This allows us to capture output to a log file while maintaining
@@ -91,7 +91,7 @@ class _TeeStream:
         return self._errors
 
 
-def _create_log_directory() -> None:
+def create_log_directory() -> None:
     """Create the log directory with proper permissions.
     
     Raises:
@@ -119,7 +119,7 @@ def _create_log_directory() -> None:
     os.chown(LOG_DIR, -1, adm_gid)  # -1 means don't change owner
 
 
-def _generate_log_filename(command: str) -> str:
+def generate_log_filename(command: str) -> str:
     """Generate a timestamped log filename.
 
     Args:
@@ -135,7 +135,7 @@ def _generate_log_filename(command: str) -> str:
     return f"{command}-{timestamp}.log"
 
 
-def _write_log_header(log_file: TextIO, command: str, args: List[str]) -> None:
+def write_log_header(log_file: TextIO, command: str, args: List[str]) -> None:
     """Write a structured header to the log file.
 
     Args:
@@ -160,7 +160,7 @@ def _write_log_header(log_file: TextIO, command: str, args: List[str]) -> None:
     log_file.flush()
 
 
-def _write_log_footer(log_file: TextIO, return_code: Optional[int]) -> None:
+def write_log_footer(log_file: TextIO, return_code: Optional[int]) -> None:
     """Write a structured footer to the log file.
 
     Args:
@@ -184,7 +184,7 @@ def run_with_logging(*args, **kwargs) -> subprocess.CompletedProcess:
 
     This function wraps subprocess execution to ensure all output is captured
     to log files. By default, it streams output line-by-line to the console so
-    the output flows through sys.stdout, which is captured by the _TeeStream
+    the output flows through sys.stdout, which is captured by the TeeStream
     when logging is active.
 
     Args:
@@ -221,7 +221,7 @@ def run_with_logging(*args, **kwargs) -> subprocess.CompletedProcess:
     output_lines = []
 
     # Stream output line by line as it's produced
-    # This writes to sys.stdout, which is captured by _TeeStream when logging is active
+    # This writes to sys.stdout, which is captured by TeeStream when logging is active
     if process.stdout:
         for line in process.stdout:
             if stream_output:
@@ -285,10 +285,10 @@ def logging_context(command: str, args: List[str]):
         # Log path is printed automatically
     """
     # Create log directory (this will fail fast if there are permission issues)
-    _create_log_directory()
+    create_log_directory()
 
     # Generate log file path
-    log_filename = _generate_log_filename(command)
+    log_filename = generate_log_filename(command)
     log_path = LOG_DIR / log_filename
     session = LogSession(log_path)
 
@@ -335,12 +335,12 @@ def logging_context(command: str, args: List[str]):
             logger.warning(f"Could not set group ownership on log file: {e}")
 
         # Write header
-        _write_log_header(log_file, command, args)
+        write_log_header(log_file, command, args)
 
         # Replace stdout and stderr with tee streams
         # This captures all print() and subprocess output
-        sys.stdout = _TeeStream(original_stdout, log_file)
-        sys.stderr = _TeeStream(original_stderr, log_file)
+        sys.stdout = TeeStream(original_stdout, log_file)
+        sys.stderr = TeeStream(original_stderr, log_file)
 
         # Redirect all existing logging handlers to use the new stderr stream
         # This ensures logger output is interleaved with print() output
@@ -380,7 +380,7 @@ def logging_context(command: str, args: List[str]):
         if log_file is not None:
             try:
                 # Write footer if we got this far
-                _write_log_footer(log_file, session.return_code)
+                write_log_footer(log_file, session.return_code)
                 log_file.close()
                 print(f"\nLog saved to: {log_path}")
             except Exception:

@@ -28,7 +28,7 @@ Read these before making non-trivial changes:
 * [src/nilrt_snac/\_\_main\_\_.py](src/nilrt_snac/__main__.py): CLI (argparse), `configure` and `verify` loops, and the `/etc/snac/snac.conf` module switches.
 * [src/nilrt_snac/configs/](src/nilrt_snac/configs/): one module per hardened subsystem (`ssh_config.py`, `firewall_config.py`, ...).
   [`CONFIGS`](src/nilrt_snac/configs/__init__.py) lists them in the order they run.
-* [src/nilrt_snac/configs/config_file.py](src/nilrt_snac/configs/config_file.py): `_ConfigFile` and `EqualsDelimitedConfigFile`, the read/modify/save helpers every module uses.
+* [src/nilrt_snac/configs/config_file.py](src/nilrt_snac/configs/config_file.py): `ConfigFile` and `EqualsDelimitedConfigFile`, the read/modify/save helpers every module uses.
 * [src/nilrt_snac/opkg.py](src/nilrt_snac/opkg.py): the `opkg_helper` singleton.
   It runs `opkg list-installed` at import time on NILRT; elsewhere it only warns and starts with an empty package list.
 * [src/nilrt_snac/log.py](src/nilrt_snac/log.py): `run_with_logging()` and `logging_context()`, which tee stdout and stderr to `/var/log/nilrt-snac/`.
@@ -45,7 +45,7 @@ Read these before making non-trivial changes:
 
 ## Writing a config module
 
-Each module subclasses [`_BaseConfig`](src/nilrt_snac/configs/base_config.py), calls `super().__init__("<name>")`, and implements `configure(args)` and `verify(args) -> bool`.
+Each module subclasses [`BaseConfig`](src/nilrt_snac/configs/base_config.py), calls `super().__init__("<name>")`, and implements `configure(args)` and `verify(args) -> bool`.
 Follow [sudo_config.py](src/nilrt_snac/configs/sudo_config.py) or [ntp_config.py](src/nilrt_snac/configs/ntp_config.py) as small examples.
 
 * **Name**: the name is the key users set in the `[modules]` section of `/etc/snac/snac.conf`; unknown keys are rejected.
@@ -53,7 +53,7 @@ Follow [sudo_config.py](src/nilrt_snac/configs/sudo_config.py) or [ntp_config.py
 * **Order**: `CONFIGS` runs in order; don't reorder it without a reason.
 * **Idempotent**: `configure` must be safe to run again. Check with `contains()` or `contains_exact()` before `add()`, so repeated runs don't append duplicates (see #94).
 * **Dry run**: honor `args.dry_run`.
-  Pass it to `_ConfigFile.save()`, guard every state-changing command with `if not dry_run`, and install or remove packages through `opkg_helper`, which honors dry run itself.
+  Pass it to `ConfigFile.save()`, guard every state-changing command with `if not dry_run`, and install or remove packages through `opkg_helper`, which honors dry run itself.
 * **Read-only verify**: `verify` must never change the system.
   Log each failure with `logger.error()` using the existing prefixes (`MISSING:`, `FOUND:`, `ERROR:`, `UNSUPPORTED:`), keep checking, and return `False`.
   Don't let an exception escape `verify`; turn it into a logged failure (see #97).
@@ -108,7 +108,7 @@ If you have no testbench, say that the integration tests were not run; never cla
 Never run `make install` without `DESTDIR` outside a testbench.
 
 * Add or update tests for every behavior change and bug fix, in the suite chosen below.
-* Modules use absolute paths such as `/etc/...`. Redirect them in tests by patching `_ConfigFile`, `run_with_logging`, `subprocess` and `opkg_helper` with `unittest.mock`; see the `fake_root` fixture in [test_wireguard_config.py](tests/integration/test_wireguard_config.py).
+* Modules use absolute paths such as `/etc/...`. Redirect them in tests by patching `ConfigFile`, `run_with_logging`, `subprocess` and `opkg_helper` with `unittest.mock`; see the `fake_root` fixture in [test_wireguard_config.py](tests/integration/test_wireguard_config.py).
 
 
 ### Choosing a test suite

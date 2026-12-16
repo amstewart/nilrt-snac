@@ -1,23 +1,23 @@
 import argparse
 import textwrap
 
-from nilrt_snac.configs.base_config import _BaseConfig
-from nilrt_snac.configs.config_file import _ConfigFile
+from nilrt_snac.configs.base_config import BaseConfig
+from nilrt_snac.configs.config_file import ConfigFile
 
 from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper
 
 
-class _TmuxConfig(_BaseConfig):
+class TmuxConfig(BaseConfig):
     def __init__(self):
         super().__init__("tmux")
         self._opkg_helper = opkg_helper
 
     def configure(self, args: argparse.Namespace) -> None:
         print("Configuring tmux...")
-        snac_config_file = _ConfigFile("/usr/share/tmux/conf.d/snac.conf")
+        snac_config_file = ConfigFile("/usr/share/tmux/conf.d/snac.conf")
         snac_config_file.chmod(0o644)
-        profile_file = _ConfigFile("/etc/profile.d/tmux.sh")
+        profile_file = ConfigFile("/etc/profile.d/tmux.sh")
         profile_file.chmod(0o644)
         dry_run: bool = args.dry_run
         self._opkg_helper.install("tmux")
@@ -51,8 +51,8 @@ class _TmuxConfig(_BaseConfig):
 
     def verify(self, args: argparse.Namespace) -> bool:
         print("Verifying tmux configuration...")
-        snac_config_file = _ConfigFile("/usr/share/tmux/conf.d/snac.conf")
-        profile_file = _ConfigFile("/etc/profile.d/tmux.sh")
+        snac_config_file = ConfigFile("/usr/share/tmux/conf.d/snac.conf")
+        profile_file = ConfigFile("/etc/profile.d/tmux.sh")
         valid = True
         if not self._opkg_helper.is_installed("tmux"):
             valid = False

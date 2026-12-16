@@ -1,12 +1,12 @@
 import argparse
 
-from nilrt_snac.configs.base_config import _BaseConfig
+from nilrt_snac.configs.base_config import BaseConfig
 
 from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper
 
 
-class _SysAPIConfig(_BaseConfig):
+class SysAPIConfig(BaseConfig):
     def __init__(self):
         super().__init__("sysapi")
         self._opkg_helper = opkg_helper

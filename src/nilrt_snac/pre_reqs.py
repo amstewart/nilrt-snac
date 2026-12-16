@@ -18,11 +18,11 @@ MIN_OS_VERSION = (12, 0)  # inclusive
 MAX_OS_VERSION = (13, 0)  # exclusive
 
 
-def _format_version(version: Tuple[int, ...]) -> str:
+def format_version(version: Tuple[int, ...]) -> str:
     return ".".join(str(v) for v in version)
 
 
-def _parse_version(version: str) -> Optional[Tuple[int, ...]]:
+def parse_version(version: str) -> Optional[Tuple[int, ...]]:
     # int() also accepts signs, underscores, whitespace and non-ASCII digits,
     # so match the expected format first, to fail closed on anything else.
     if not re.fullmatch(r"[0-9]+(\.[0-9]+)*", version):
@@ -33,24 +33,24 @@ def _parse_version(version: str) -> Optional[Tuple[int, ...]]:
 
 
 # Check that the effective UID of this bash script is root (UID 0)
-def _check_euid_root():
+def check_euid_root():
     logger.debug("Checking EUID")
     if os.geteuid() != 0:
         raise SNACError("This script must be run as root.", Errors.EX_BAD_ENVIRONMENT)
 
 # Check that the script isn't executing within a safemode context
-def _check_runmode():
+def check_runmode():
     safe_mode = pathlib.Path("/etc/natinst/safemode")
     if safe_mode.exists():
         raise SNACError("This script cannot be run in safe mode.", Errors.EX_BAD_ENVIRONMENT)
 
 
 # Check that the script is running on a supported version of NI LinuxRT
-def _check_os_supported(force: bool = False):
+def check_os_supported(force: bool = False):
     os_release = read_os_release()
     os_id = os_release.get("ID", "")
     version_id = os_release.get("VERSION_ID", "")
-    version = _parse_version(version_id)
+    version = parse_version(version_id)
 
     if (
         os_id == SUPPORTED_OS_ID
@@ -63,7 +63,7 @@ def _check_os_supported(force: bool = False):
     message = (
         f"Unsupported distribution: {os_name}. "
         f"This version of nilrt-snac supports {SUPPORTED_OS_NAME} "
-        f">= {_format_version(MIN_OS_VERSION)} and < {_format_version(MAX_OS_VERSION)}."
+        f">= {format_version(MIN_OS_VERSION)} and < {format_version(MAX_OS_VERSION)}."
     )
     if force:
         logger.warning(f"{message} Continuing anyway because --force was given.")
@@ -78,6 +78,6 @@ def verify_prereqs(  # noqa: D103 - Missing docstring in public function (auto-g
     dry_run: bool = False, force: bool = False
 ):
     if not dry_run:
-        _check_euid_root()
-        _check_runmode()
-    _check_os_supported(force)
+        check_euid_root()
+        check_runmode()
+    check_os_supported(force)

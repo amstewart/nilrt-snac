@@ -2,14 +2,14 @@ import argparse
 import os
 import pathlib
 
-from nilrt_snac.configs.base_config import _BaseConfig
-from nilrt_snac.configs.config_file import _ConfigFile
+from nilrt_snac.configs.base_config import BaseConfig
+from nilrt_snac.configs.config_file import ConfigFile
 
 from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper
 
 
-class _ClamAVConfig(_BaseConfig):
+class ClamAVConfig(BaseConfig):
     """ClamAV configuration handler."""
 
     def __init__(self):
@@ -46,14 +46,14 @@ class _ClamAVConfig(_BaseConfig):
 
             # Check clamd configuration file (only if daemon package is installed)
             if self._opkg_helper.is_installed("clamav-daemon"):
-                clamd_config = _ConfigFile(self.clamd_config_path)
+                clamd_config = ConfigFile(self.clamd_config_path)
                 if not clamd_config.exists():
                     logger.info(f"ClamAV daemon config file missing: {self.clamd_config_path}")
                 elif pathlib.Path(self.clamd_config_path).stat().st_size == 0:
                     logger.info(f"ClamAV daemon config file is empty: {self.clamd_config_path}")
 
             # Check freshclam configuration file
-            freshclam_config = _ConfigFile(self.freshclam_config_path)
+            freshclam_config = ConfigFile(self.freshclam_config_path)
             if not freshclam_config.exists():
                 logger.error(f"ClamAV freshclam config file missing: {self.freshclam_config_path}")
                 valid = False

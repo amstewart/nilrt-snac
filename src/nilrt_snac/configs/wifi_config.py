@@ -1,20 +1,20 @@
 import argparse
 import textwrap
 
-from nilrt_snac.configs.base_config import _BaseConfig
-from nilrt_snac.configs.config_file import _ConfigFile
+from nilrt_snac.configs.base_config import BaseConfig
+from nilrt_snac.configs.config_file import ConfigFile
 from nilrt_snac.log import run_with_logging
 
 from nilrt_snac import logger
 
 
-class _WIFIConfig(_BaseConfig):
+class WIFIConfig(BaseConfig):
     def __init__(self):
         super().__init__("wifi")
 
     def configure(self, args: argparse.Namespace) -> None:
         print("Disabling WiFi support...")
-        config_file = _ConfigFile("/etc/modprobe.d/snac_blacklist.conf")
+        config_file = ConfigFile("/etc/modprobe.d/snac_blacklist.conf")
         dry_run: bool = args.dry_run
         if not config_file.contains_exact("install cfg80211 /bin/true"):
             config_file.add(
@@ -50,7 +50,7 @@ class _WIFIConfig(_BaseConfig):
 
     def verify(self, args: argparse.Namespace) -> bool:
         print("Verifying WiFi support disabled...")
-        config_file = _ConfigFile("/etc/modprobe.d/snac_blacklist.conf")
+        config_file = ConfigFile("/etc/modprobe.d/snac_blacklist.conf")
         valid = True
         if not config_file.exists():
             valid = False

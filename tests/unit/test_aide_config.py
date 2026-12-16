@@ -9,7 +9,7 @@ from unittest.mock import patch
 import pytest
 
 from nilrt_snac.configs import aide_config
-from nilrt_snac.configs.aide_config import _AIDEConfig
+from nilrt_snac.configs.aide_config import AIDEConfig
 
 # The package's /etc/cron.d/aide-check.
 CRON_D_AIDE_CHECK = """\
@@ -22,8 +22,8 @@ PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
 @pytest.fixture
 def aide(tmp_path: pathlib.Path):
-    """An _AIDEConfig whose paths describe a correctly configured system under tmp_path."""
-    config = _AIDEConfig()
+    """An AIDEConfig whose paths describe a correctly configured system under tmp_path."""
+    config = AIDEConfig()
 
     config.config_path = tmp_path / "aide.conf"
     config.config_path.write_text("/etc NORMAL\n")
@@ -54,7 +54,7 @@ def aide(tmp_path: pathlib.Path):
         yield config
 
 
-def _verify(config: _AIDEConfig) -> bool:
+def _verify(config: AIDEConfig) -> bool:
     return config.verify(argparse.Namespace())
 
 
@@ -63,7 +63,7 @@ def _completed(returncode: int = 0, stdout: str = "") -> subprocess.CompletedPro
 
 
 def test_configure_installs_aide_and_rebuilds_baseline():
-    config = _AIDEConfig()
+    config = AIDEConfig()
     with patch.object(config._opkg_helper, "install") as install, \
             patch.object(aide_config.subprocess, "run", return_value=_completed()) as run:
         config.configure(argparse.Namespace(dry_run=False))
@@ -76,7 +76,7 @@ def test_configure_installs_aide_and_rebuilds_baseline():
 
 
 def test_configure_dry_run_does_not_rebuild_baseline():
-    config = _AIDEConfig()
+    config = AIDEConfig()
     with patch.object(config._opkg_helper, "install"), \
             patch.object(aide_config.subprocess, "run") as run:
         config.configure(argparse.Namespace(dry_run=True))
@@ -85,7 +85,7 @@ def test_configure_dry_run_does_not_rebuild_baseline():
 
 @pytest.mark.parametrize("outcome", [_completed(returncode=1), FileNotFoundError("aide-init")])
 def test_configure_rebuild_failure_warns(outcome, caplog):
-    config = _AIDEConfig()
+    config = AIDEConfig()
     with patch.object(config._opkg_helper, "install"), \
             patch.object(aide_config.subprocess, "run", side_effect=[outcome]):
         config.configure(argparse.Namespace(dry_run=False))
@@ -207,7 +207,7 @@ def test_verify_baseline_checksum_mismatch(aide, caplog):
 )
 def test_cron_disabled_in_ni_rt_ini(outcome, disabled):
     with patch.object(aide_config.subprocess, "run", side_effect=[outcome]):
-        assert _AIDEConfig()._cron_disabled_in_ni_rt_ini() is disabled
+        assert AIDEConfig()._cron_disabled_in_ni_rt_ini() is disabled
 
 
 @pytest.mark.parametrize(
@@ -217,4 +217,4 @@ def test_cron_disabled_in_ni_rt_ini(outcome, disabled):
 )
 def test_crond_is_running(outcome, running):
     with patch.object(aide_config.subprocess, "run", side_effect=[outcome]):
-        assert _AIDEConfig()._crond_is_running() is running
+        assert AIDEConfig()._crond_is_running() is running

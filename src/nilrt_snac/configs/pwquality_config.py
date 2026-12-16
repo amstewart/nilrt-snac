@@ -1,22 +1,22 @@
 import argparse
 import textwrap
 
-from nilrt_snac.configs.base_config import _BaseConfig
-from nilrt_snac.configs.config_file import _ConfigFile
+from nilrt_snac.configs.base_config import BaseConfig
+from nilrt_snac.configs.config_file import ConfigFile
 
 from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper
 
 
-class _PWQualityConfig(_BaseConfig):
+class PWQualityConfig(BaseConfig):
     def __init__(self):
         super().__init__("pwquality")
         self._opkg_helper = opkg_helper
 
     def configure(self, args: argparse.Namespace) -> None:
         print("Configuring Password quality...")
-        opasswd_file = _ConfigFile("/etc/security/opasswd")  # contains password history
-        config_file = _ConfigFile("/etc/pam.d/common-password")
+        opasswd_file = ConfigFile("/etc/security/opasswd")  # contains password history
+        config_file = ConfigFile("/etc/pam.d/common-password")
         dry_run: bool = args.dry_run
         self._opkg_helper.install("libpwquality")
 
@@ -39,7 +39,7 @@ class _PWQualityConfig(_BaseConfig):
 
     def verify(self, args: argparse.Namespace) -> bool:
         print("Verifying Password quality...")
-        config_file = _ConfigFile("/etc/pam.d/common-password")
+        config_file = ConfigFile("/etc/pam.d/common-password")
         valid = True
         if not self._opkg_helper.is_installed("libpwquality"):
             valid = False

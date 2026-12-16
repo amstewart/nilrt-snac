@@ -3,7 +3,7 @@ import pathlib
 import subprocess
 import time
 
-from nilrt_snac.configs.base_config import _BaseConfig
+from nilrt_snac.configs.base_config import BaseConfig
 from nilrt_snac.log import run_with_logging
 
 from nilrt_snac import logger
@@ -24,17 +24,17 @@ CORE_NI_SERVICES = ["ni-service-locator", "ni-mxs", "ni-logos-xt", "http", "http
 HTTPS_ONLY_POLICIES = ["public-out", "work-out"]
 
 
-def _cmd(*args: str):
+def cmd(*args: str):
     "Syntactic sugar for firewall-cmd -q."
     run_with_logging("firewall-cmd", "-q", *args, check=True)
 
 
-def _offlinecmd(*args: str):
+def offlinecmd(*args: str):
     "Syntactic sugar for firewall-offline-cmd -q."
     run_with_logging("firewall-offline-cmd", "-q", *args, check=True)
 
 
-def _check_target(policy: str, expected: str = "REJECT") -> bool:
+def check_target(policy: str, expected: str = "REJECT") -> bool:
     "Verifies firewall-cmd --policy=POLICY --get-target matches what is expected."
 
     actual: str = subprocess.getoutput(f"firewall-cmd --permanent --policy={policy} --get-target")
@@ -44,7 +44,7 @@ def _check_target(policy: str, expected: str = "REJECT") -> bool:
     return False
 
 
-def _check_service(Q: str, service: str, expected: str = "yes") -> bool:
+def check_service(Q: str, service: str, expected: str = "yes") -> bool:
     """Verifies firewall-cmd (--policy=POLICY/--zone=ZONE/etc.) --query-service=SERVICE
     matches what is expected.
     """
@@ -56,7 +56,7 @@ def _check_service(Q: str, service: str, expected: str = "yes") -> bool:
     return False
 
 
-def _check_service_info(service: str, Q: str, expected: str) -> bool:
+def check_service_info(service: str, Q: str, expected: str) -> bool:
     """Verifies firewall-cmd --service=SERVICE (--get-ports/--get-description/etc.)
     matches what is expected.
     """
@@ -68,7 +68,7 @@ def _check_service_info(service: str, Q: str, expected: str) -> bool:
     return False
 
 
-def _declared_dropin_services(open_d: pathlib.Path = DROPINS_OPEN_D) -> list:
+def declared_dropin_services(open_d: pathlib.Path = DROPINS_OPEN_D) -> list:
     """Returns the services declared by NI firewall drop-in markers.
 
     Parses the markers the same way ni-firewall-apply does: one service per
@@ -98,7 +98,7 @@ def _declared_dropin_services(open_d: pathlib.Path = DROPINS_OPEN_D) -> list:
     return services
 
 
-def _firewall_views() -> list:
+def firewall_views() -> list:
     """Returns the firewalld configurations to verify, as (name, firewall-cmd
     option) pairs: the permanent one, and the runtime one while firewalld runs.
 
@@ -106,15 +106,15 @@ def _firewall_views() -> list:
     one takes effect only on reload. Both must be right.
     """
     views = [("permanent", ["--permanent"])]
-    if _firewalld_is_running():
+    if firewalld_is_running():
         views.append(("runtime", []))
     return views
 
 
-def _check_core_services_not_public() -> bool:
+def check_core_services_not_public() -> bool:
     """Verifies that no always-on NI service is enabled in the public zone."""
     valid = True
-    for view, option in _firewall_views():
+    for view, option in firewall_views():
         command = " ".join(["firewall-cmd", *option, "--zone=public", "--list-services"])
         status, output = subprocess.getstatusoutput(command)
         if status != 0:
@@ -133,7 +133,7 @@ def _check_core_services_not_public() -> bool:
     return valid
 
 
-def _allows_tcp_port(port_specs: list, port: int) -> bool:
+def allows_tcp_port(port_specs: list, port: int) -> bool:
     """Returns whether firewalld port specs such as '80/tcp' or '1-1024/tcp'
     include the given TCP port.
     """
@@ -150,14 +150,14 @@ def _allows_tcp_port(port_specs: list, port: int) -> bool:
     return False
 
 
-def _check_http_egress_blocked() -> bool:
+def check_http_egress_blocked() -> bool:
     """Verifies that no outbound SNAC policy allows unencrypted HTTP, either as
     the http service or as a port that includes 80/tcp.
     """
     valid = True
-    for view, option in _firewall_views():
+    for view, option in firewall_views():
         for policy in HTTPS_ONLY_POLICIES:
-            info = _policy_info(option, policy)
+            info = policy_info(option, policy)
             if info is None:
                 logger.error(f"ERROR: could not query --policy={policy} ({view})")
                 valid = False
@@ -168,7 +168,7 @@ def _check_http_egress_blocked() -> bool:
                     "observed yes (re-run nilrt-snac configure)"
                 )
                 valid = False
-            if _allows_tcp_port(info.get("ports", []), 80):
+            if allows_tcp_port(info.get("ports", []), 80):
                 logger.error(
                     f"ERROR: --policy={policy} port 80/tcp ({view}): expected no, "
                     f"observed yes in ports {' '.join(info['ports'])} (re-run nilrt-snac configure)"
@@ -177,7 +177,7 @@ def _check_http_egress_blocked() -> bool:
     return valid
 
 
-def _policy_info(option: list, policy: str = DROPINS_POLICY) -> dict:
+def policy_info(option: list, policy: str = DROPINS_POLICY) -> dict:
     """Returns a policy's settings from 'firewall-cmd --info-policy' as a dict
     of lists, or None if firewalld does not know the policy.
     """
@@ -193,14 +193,14 @@ def _policy_info(option: list, policy: str = DROPINS_POLICY) -> dict:
     return info
 
 
-def _check_dropins() -> bool:
+def check_dropins() -> bool:
     """Verifies the ni-dropins policy is wired to the plain network and the
     WireGuard tunnel, and opens every service declared by a drop-in marker.
     """
     valid = True
-    declared = _declared_dropin_services()
-    for view, option in _firewall_views():
-        info = _policy_info(option)
+    declared = declared_dropin_services()
+    for view, option in firewall_views():
+        info = policy_info(option)
         if info is None:
             logger.error(f"MISSING: firewalld policy {DROPINS_POLICY} ({view})")
             valid = False
@@ -238,7 +238,7 @@ def _check_dropins() -> bool:
     return valid
 
 
-def _firewalld_is_running(timeout: float = 2) -> bool:
+def firewalld_is_running(timeout: float = 2) -> bool:
     try:
         result = subprocess.run(
             ["firewall-cmd", "--state"],
@@ -253,17 +253,17 @@ def _firewalld_is_running(timeout: float = 2) -> bool:
     return result.returncode == 0 and result.stdout.strip() == "running"
 
 
-def _wait_for_firewalld() -> bool:
+def wait_for_firewalld() -> bool:
     deadline = time.monotonic() + 30
     while time.monotonic() < deadline:
         remaining = deadline - time.monotonic()
-        if _firewalld_is_running(timeout=min(2, remaining)):
+        if firewalld_is_running(timeout=min(2, remaining)):
             return True
         time.sleep(min(1, max(0, deadline - time.monotonic())))
     return False
 
 
-class _FirewallConfig(_BaseConfig):
+class FirewallConfig(BaseConfig):
     def __init__(self):
         super().__init__("firewall")
         self._opkg_helper = opkg_helper
@@ -282,54 +282,54 @@ class _FirewallConfig(_BaseConfig):
         if dry_run:
             return
 
-        _offlinecmd("--reset-to-defaults")
+        offlinecmd("--reset-to-defaults")
 
-        _offlinecmd("--zone=work", "--add-interface=wglv0")
-        _offlinecmd("--zone=work", "--remove-forward")
-        _offlinecmd("--zone=public", "--remove-forward")
+        offlinecmd("--zone=work", "--add-interface=wglv0")
+        offlinecmd("--zone=work", "--remove-forward")
+        offlinecmd("--zone=public", "--remove-forward")
 
-        _offlinecmd("--new-policy=work-in")
-        _offlinecmd("--policy=work-in", "--add-ingress-zone=work")
-        _offlinecmd("--policy=work-in", "--add-egress-zone=HOST")
-        _offlinecmd("--policy=work-in", "--add-protocol=icmp")
-        _offlinecmd("--policy=work-in", "--add-protocol=ipv6-icmp")
-        _offlinecmd(
+        offlinecmd("--new-policy=work-in")
+        offlinecmd("--policy=work-in", "--add-ingress-zone=work")
+        offlinecmd("--policy=work-in", "--add-egress-zone=HOST")
+        offlinecmd("--policy=work-in", "--add-protocol=icmp")
+        offlinecmd("--policy=work-in", "--add-protocol=ipv6-icmp")
+        offlinecmd(
             "--policy=work-in",
             "--add-service=ssh",
             "--add-service=mdns",
         )
 
-        _offlinecmd("--new-policy=work-out")
-        _offlinecmd("--policy=work-out", "--add-ingress-zone=HOST")
-        _offlinecmd("--policy=work-out", "--add-egress-zone=work")
-        _offlinecmd("--policy=work-out", "--add-protocol=icmp")
-        _offlinecmd("--policy=work-out", "--add-protocol=ipv6-icmp")
-        _offlinecmd(
+        offlinecmd("--new-policy=work-out")
+        offlinecmd("--policy=work-out", "--add-ingress-zone=HOST")
+        offlinecmd("--policy=work-out", "--add-egress-zone=work")
+        offlinecmd("--policy=work-out", "--add-protocol=icmp")
+        offlinecmd("--policy=work-out", "--add-protocol=ipv6-icmp")
+        offlinecmd(
             "--policy=work-out",
             "--add-service=ssh",
             "--add-service=https",
             "--add-service=syslog",
             "--add-service=ni-logos-xt",
         )
-        _offlinecmd("--policy=work-out", "--set-target=REJECT")
+        offlinecmd("--policy=work-out", "--set-target=REJECT")
 
-        _offlinecmd("--new-policy=public-in")
-        _offlinecmd("--policy=public-in", "--add-ingress-zone=public")
-        _offlinecmd("--policy=public-in", "--add-egress-zone=HOST")
-        _offlinecmd("--policy=public-in", "--add-protocol=icmp")
-        _offlinecmd("--policy=public-in", "--add-protocol=ipv6-icmp")
-        _offlinecmd(
+        offlinecmd("--new-policy=public-in")
+        offlinecmd("--policy=public-in", "--add-ingress-zone=public")
+        offlinecmd("--policy=public-in", "--add-egress-zone=HOST")
+        offlinecmd("--policy=public-in", "--add-protocol=icmp")
+        offlinecmd("--policy=public-in", "--add-protocol=ipv6-icmp")
+        offlinecmd(
             "--policy=public-in",
             "--add-service=ssh",
             "--add-service=wireguard",
         )
 
-        _offlinecmd("--new-policy=public-out")
-        _offlinecmd("--policy=public-out", "--add-ingress-zone=HOST")
-        _offlinecmd("--policy=public-out", "--add-egress-zone=public")
-        _offlinecmd("--policy=public-out", "--add-protocol=icmp")
-        _offlinecmd("--policy=public-out", "--add-protocol=ipv6-icmp")
-        _offlinecmd(
+        offlinecmd("--new-policy=public-out")
+        offlinecmd("--policy=public-out", "--add-ingress-zone=HOST")
+        offlinecmd("--policy=public-out", "--add-egress-zone=public")
+        offlinecmd("--policy=public-out", "--add-protocol=icmp")
+        offlinecmd("--policy=public-out", "--add-protocol=ipv6-icmp")
+        offlinecmd(
             "--policy=public-out",
             "--add-service=dhcp",
             "--add-service=dhcpv6",
@@ -338,9 +338,9 @@ class _FirewallConfig(_BaseConfig):
             "--add-service=dns",
             "--add-service=ntp",
         )
-        _offlinecmd("--policy=public-out", "--set-target=REJECT")
+        offlinecmd("--policy=public-out", "--set-target=REJECT")
 
-        _offlinecmd(
+        offlinecmd(
             "--policy=work-in",
             "--add-service=ni-labview-realtime",
             "--add-service=ni-labview-viserver",
@@ -349,12 +349,12 @@ class _FirewallConfig(_BaseConfig):
             "--add-service=ni-orb-rpc-server",
             "--add-service=ni-service-locator",
         )
-        _offlinecmd(
+        offlinecmd(
             "--policy=work-in",
             # Temporary port add; see x-niroco-static-port.ini
             "--add-port=55184/tcp",
         )
-        _offlinecmd(
+        offlinecmd(
             "--policy=work-out",
             "--add-service=amqp",
             "--add-service=salt-master",
@@ -366,12 +366,12 @@ class _FirewallConfig(_BaseConfig):
             "section=SystemSettings,token=firewall.enabled,value=True",
             check=True,
         )
-        if not _firewalld_is_running():
+        if not firewalld_is_running():
             run_with_logging("/etc/init.d/firewalld", "start", check=True)
-            if not _wait_for_firewalld():
+            if not wait_for_firewalld():
                 raise RuntimeError("firewalld did not become available after starting")
 
-        _cmd("--reload")
+        cmd("--reload")
 
         # The reset above also emptied the ni-dropins policy. Reopen the
         # services that installed NI packages declare; they are reachable on
@@ -395,7 +395,7 @@ class _FirewallConfig(_BaseConfig):
             valid = False
 
         try:
-            _cmd("--check-config")
+            cmd("--check-config")
         except FileNotFoundError:
             logger.error(f"MISSING: firewall-cmd")
             valid = False
@@ -413,19 +413,19 @@ class _FirewallConfig(_BaseConfig):
 
         valid &= all(
             [
-                _check_target("work-in", "CONTINUE"),
-                _check_target("work-out"),
-                _check_target("public-in", "CONTINUE"),
-                _check_target("public-out"),
-                _check_service("--policy=work-in", "ni-labview-realtime"),
-                _check_service("--policy=work-in", "ni-orb-rpc-server"),
-                _check_service("--policy=public-in", "ni-labview-realtime", "no"),
-                _check_service("--zone=public", "ni-labview-realtime", "no"),
-                _check_service_info("ni-labview-realtime", "--get-ports", "3079/tcp"),
-                _check_service_info("ni-orb-rpc-server", "--get-ports", "43973/tcp"),
-                _check_dropins(),
-                _check_core_services_not_public(),
-                _check_http_egress_blocked(),
+                check_target("work-in", "CONTINUE"),
+                check_target("work-out"),
+                check_target("public-in", "CONTINUE"),
+                check_target("public-out"),
+                check_service("--policy=work-in", "ni-labview-realtime"),
+                check_service("--policy=work-in", "ni-orb-rpc-server"),
+                check_service("--policy=public-in", "ni-labview-realtime", "no"),
+                check_service("--zone=public", "ni-labview-realtime", "no"),
+                check_service_info("ni-labview-realtime", "--get-ports", "3079/tcp"),
+                check_service_info("ni-orb-rpc-server", "--get-ports", "43973/tcp"),
+                check_dropins(),
+                check_core_services_not_public(),
+                check_http_egress_blocked(),
             ]
         )
 

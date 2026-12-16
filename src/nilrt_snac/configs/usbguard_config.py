@@ -1,15 +1,15 @@
 import argparse
 import pathlib
 
-from nilrt_snac.configs.base_config import _BaseConfig
-from nilrt_snac.common import _check_group_ownership, _check_owner, _check_permissions
+from nilrt_snac.configs.base_config import BaseConfig
+from nilrt_snac.common import check_group_ownership, check_owner, check_permissions
 from nilrt_snac.configs.config_file import EqualsDelimitedConfigFile
 
 from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper
 
 
-class _USBGuardConfig(_BaseConfig):
+class USBGuardConfig(BaseConfig):
     """USBGuard configuration handler."""
 
     def __init__(self):
@@ -44,13 +44,13 @@ class _USBGuardConfig(_BaseConfig):
                 logger.error(f"USBGuard rules file is empty: {rules_file}")
                 return False
             # Check group ownership and permissions of rules.conf
-            if not _check_group_ownership(str(rules_file), "root"):
+            if not check_group_ownership(str(rules_file), "root"):
                 logger.error(f"ERROR: {rules_file} is not owned by the 'root' group.")
                 return False
-            if not _check_permissions(str(rules_file), 0o600):
+            if not check_permissions(str(rules_file), 0o600):
                 logger.error(f"ERROR: {rules_file} does not have 600 permissions.")
                 return False
-            if not _check_owner(str(rules_file), "root"):
+            if not check_owner(str(rules_file), "root"):
                 logger.error(f"ERROR: {rules_file} is not owned by 'root'.")
                 return False
 

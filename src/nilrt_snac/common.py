@@ -11,7 +11,7 @@ from nilrt_snac.log import run_with_logging
 OS_RELEASE_PATH = pathlib.Path("/etc/os-release")
 
 
-def _check_group_ownership(path: str, group: str) -> bool:
+def check_group_ownership(path: str, group: str) -> bool:
     "Checks if the group ownership of a file or directory matches the specified group."
     stat_info = os.stat(path)
     gid = stat_info.st_gid
@@ -20,7 +20,7 @@ def _check_group_ownership(path: str, group: str) -> bool:
     return group_info.gr_name == group
 
 
-def _check_owner(path: str, owner: str) -> bool:
+def check_owner(path: str, owner: str) -> bool:
     "Checks if the owner of a file or directory matches the specified owner."
     uid = os.stat(path).st_uid
     try:
@@ -30,13 +30,13 @@ def _check_owner(path: str, owner: str) -> bool:
         return False
 
 
-def _check_permissions(path: str, expected_mode: int) -> bool:
+def check_permissions(path: str, expected_mode: int) -> bool:
     "Checks if the permissions of a file or directory match the expected mode."
     stat_info = os.stat(path)
     return stat.S_IMODE(stat_info.st_mode) == expected_mode
 
 
-def _cmd(*args: str):
+def cmd(*args: str):
     "Syntactic sugar for running shell commands with proper logging."
     run_with_logging(*args, check=True)
 

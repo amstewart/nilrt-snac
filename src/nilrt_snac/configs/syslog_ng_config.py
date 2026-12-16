@@ -1,13 +1,13 @@
 import argparse
 
 from nilrt_snac import logger
-from nilrt_snac.configs.base_config import _BaseConfig
-from nilrt_snac.configs.config_file import _ConfigFile
-from nilrt_snac.common import _check_owner, _cmd
+from nilrt_snac.configs.base_config import BaseConfig
+from nilrt_snac.configs.config_file import ConfigFile
+from nilrt_snac.common import check_owner, cmd
 from nilrt_snac.opkg import opkg_helper
 
 
-class _SyslogConfig(_BaseConfig):
+class SyslogConfig(BaseConfig):
     def __init__(self):
         super().__init__("syslog")
         self._opkg_helper = opkg_helper
@@ -24,7 +24,7 @@ class _SyslogConfig(_BaseConfig):
         if not self._opkg_helper.is_installed("syslog-ng"):
             self._opkg_helper.install("syslog-ng")
 
-        logrotate_conf = _ConfigFile(self.logrotate_conf_path)
+        logrotate_conf = ConfigFile(self.logrotate_conf_path)
         if logrotate_conf.exists() and not logrotate_conf.contains(self.logrotate_su_directive):
             logger.debug("Adding 'su root adm' directive to logrotate.conf...")
             logrotate_conf.update(
@@ -33,7 +33,7 @@ class _SyslogConfig(_BaseConfig):
             )
             logrotate_conf.save(dry_run)
 
-        logrotate_dmesg_conf = _ConfigFile(self.logrotate_dmesg_conf_path)
+        logrotate_dmesg_conf = ConfigFile(self.logrotate_dmesg_conf_path)
         if logrotate_dmesg_conf.exists() and not logrotate_dmesg_conf.contains(self.logrotate_su_directive):
             logger.debug("Adding 'su root adm' directive to logrotate-dmesg.conf...")
             logrotate_dmesg_conf.update(
@@ -45,7 +45,7 @@ class _SyslogConfig(_BaseConfig):
         if not dry_run:
             # Enable persistent storage
             logger.debug("Enabling persistent log storage...")
-            _cmd(
+            cmd(
                 "nirtcfg",
                 "--set",
                 "section=SystemSettings,token=PersistentLogs.enabled,value=True",
@@ -53,7 +53,7 @@ class _SyslogConfig(_BaseConfig):
 
             # Restart syslog-ng service
             logger.debug("Restarting syslog-ng service...")
-            _cmd("/etc/init.d/syslog", "restart")
+            cmd("/etc/init.d/syslog", "restart")
 
     def verify(self, args: argparse.Namespace) -> bool:
         print("Verifying syslog-ng configuration...")
@@ -65,12 +65,12 @@ class _SyslogConfig(_BaseConfig):
             valid = False
 
         # Check ownership of syslog.conf
-        if not _check_owner(self.syslog_conf_path, "root"):
+        if not check_owner(self.syslog_conf_path, "root"):
             logger.error(f"ERROR: {self.syslog_conf_path} is not owned by 'root'.")
             valid = False
 
         # Check that logrotate is configured to use root:adm for rotation
-        logrotate_conf = _ConfigFile(self.logrotate_conf_path)
+        logrotate_conf = ConfigFile(self.logrotate_conf_path)
         if not logrotate_conf.exists():
             logger.error(f"MISSING: {self.logrotate_conf_path} not found.")
             valid = False
@@ -82,7 +82,7 @@ class _SyslogConfig(_BaseConfig):
             )
             valid = False
 
-        logrotate_dmesg_conf = _ConfigFile(self.logrotate_dmesg_conf_path)
+        logrotate_dmesg_conf = ConfigFile(self.logrotate_dmesg_conf_path)
         if not logrotate_dmesg_conf.exists():
             logger.error(f"MISSING: {self.logrotate_dmesg_conf_path} not found.")
             valid = False
