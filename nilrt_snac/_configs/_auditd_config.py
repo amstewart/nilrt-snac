@@ -121,9 +121,7 @@ class _AuditdConfig(_BaseConfig):
                     audit_email = input("Please enter your audit email address: ")
 
         if is_valid_email(audit_email):
-            auditd_config_file.update(
-                r"^action_mail_acct\s*=.*$", f"action_mail_acct = {audit_email}"
-            )
+            auditd_config_file.set("action_mail_acct", audit_email)
 
             # Install recommended SMTP package dependency
             if not self._opkg_helper.is_installed("perl-module-net-smtp"):

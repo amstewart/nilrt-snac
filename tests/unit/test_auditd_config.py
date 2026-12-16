@@ -130,6 +130,14 @@ def test_configure_unattended_defaults_missing_action_mail_acct(auditd, missing)
     assert _alert_recipient_set_to(auditd, DEFAULT_EMAIL)
 
 
+@pytest.mark.parametrize("audit_email, expected", [(None, DEFAULT_EMAIL), ("admin@example.com",) * 2])
+def test_configure_adds_missing_action_mail_acct(auditd, audit_email, expected):
+    auditd.audit_config_path.write_text(_auditd_conf(None))
+    _configure(auditd, audit_email=audit_email)
+    assert _action_mail_acct(auditd) == expected
+    assert _alert_recipient_set_to(auditd, expected)
+
+
 @pytest.mark.parametrize("action_mail_acct", ["root", "ops@example.com"])
 def test_configure_unattended_invalid_audit_email_option_warns(auditd, caplog, action_mail_acct):
     auditd.audit_config_path.write_text(_auditd_conf(action_mail_acct))

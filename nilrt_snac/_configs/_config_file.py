@@ -113,3 +113,27 @@ class EqualsDelimitedConfigFile(_ConfigFile):
             if len(parts) > 1 and parts[0].replace(" ","").replace("\t","") == key:
                 return parts[1].strip()
         return ""
+
+    def set(self, key: str, value: str) -> None:
+        """Set the value of key, adding a line for it if there is none.
+
+        Replaces every line where the left side of '=' matches the key (ignoring whitespace), as
+        get() matches them, with ``key = value``. If no line matches, appends one.
+
+        Args:
+            key: The key to set (left side of equals).
+            value: The value to set (right side of equals).
+        """
+        new_line = f"{key} = {value}"
+        lines = self._config.splitlines(keepends=True)
+        found = False
+        for i, line in enumerate(lines):
+            parts = line.split("=", 1)
+            if len(parts) > 1 and parts[0].replace(" ", "").replace("\t", "") == key:
+                lines[i] = new_line + ("\n" if line.endswith("\n") else "")
+                found = True
+        if not found:
+            if lines and not lines[-1].endswith("\n"):
+                lines[-1] += "\n"
+            lines.append(new_line + "\n")
+        self._config = "".join(lines)
