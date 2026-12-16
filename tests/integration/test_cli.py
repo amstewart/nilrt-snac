@@ -4,8 +4,6 @@ import re
 from importlib.metadata import version
 from subprocess import CompletedProcess
 
-from .fixtures import nilrt_snac_cli
-
 
 def test_help(nilrt_snac_cli):
     """The CLI --help arg prints usage information and exits code 0."""

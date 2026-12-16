@@ -16,8 +16,6 @@ import pytest
 
 from nilrt_snac import __main__ as snac_main, Errors, log
 
-from .fixtures import nilrt_snac_cli
-
 LOG_DIR = Path("/var/log/nilrt-snac")
 LOG_PERMISSIONS = 0o640
 DIR_PERMISSIONS = 0o750

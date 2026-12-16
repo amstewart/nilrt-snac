@@ -1,16 +1,29 @@
+"""Fixtures that the integration tests share."""
+
 import subprocess as sp
 from pathlib import Path
 
 import pytest
 
 
-class NILRT_SNAC_CLI:
+class NilrtSnacCli:
+    """Runs the nilrt-snac command that was installed with the tests."""
 
     def __init__(self):
+        """Find the nilrt-snac command, in the sbin directory of the install prefix."""
         self.bin_path = Path(__file__).resolve().parents[4] / "sbin" / "nilrt-snac"
         print(f"bin_path={self.bin_path}")
 
     def run(self, argv: list | str, **kwargs):
+        """Run nilrt-snac, and print its arguments, exit code and output.
+
+        Args:
+            argv: The arguments, as a list, or as a string to append to the command.
+            **kwargs: Passed to subprocess.run(), except that stdout and stderr are captured.
+
+        Returns:
+            The completed process.
+        """
         if isinstance(argv, list):
             argv.insert(0, str(self.bin_path))
         else:
@@ -32,4 +45,5 @@ class NILRT_SNAC_CLI:
 
 @pytest.fixture(scope="module")
 def nilrt_snac_cli():
-    yield NILRT_SNAC_CLI()
+    """Provide a NilrtSnacCli to run the installed nilrt-snac command."""
+    yield NilrtSnacCli()
