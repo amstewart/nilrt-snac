@@ -53,7 +53,7 @@ SRC_FILES = \
 	src/ni-wireguard-labview/wglv0.conf \
 	src/firewalld/services/ni-orb-rpc-server.xml \
 	src/snac.conf \
-	src/nilrt-snac \
+	src/nilrt-snac.sh \
 	src/x-niroco-static-port.ini \
 
 DIST_FILES = \
@@ -102,7 +102,7 @@ dist : $(PACKAGE)-$(VERSION).tar.gz
 
 install : all mkinstalldirs $(DIST_FILES)
 	# binaries
-	install --mode=0755 -t "$(DESTDIR)$(sbindir)" src/nilrt-snac
+	install --mode=0755 src/nilrt-snac.sh "$(DESTDIR)$(sbindir)/nilrt-snac"
 
 	# license files
 	install --mode=0444 -t "$(DESTDIR)$(docdir)/$(PACKAGE)" \

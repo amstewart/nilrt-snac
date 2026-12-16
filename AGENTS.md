@@ -35,7 +35,7 @@ Read these before making non-trivial changes:
 * [nilrt_snac/\_pre_reqs.py](nilrt_snac/_pre_reqs.py): root, runmode and supported-OS checks.
   The supported NILRT versions are `MIN_OS_VERSION` and `MAX_OS_VERSION`; `--force` overrides only the OS check.
 * [nilrt_snac/\_\_init\_\_.py](nilrt_snac/__init__.py): `__version__`, `SNACError`, and the `Errors` exit codes.
-* [src/](src/): installed non-Python files: the `nilrt-snac` bash wrapper, the `snac.conf` example, WireGuard and firewalld files, and the `nilrt-snac-conflicts` meta-IPK.
+* [src/](src/): installed non-Python files: the [nilrt-snac.sh](src/nilrt-snac.sh) bash wrapper (installed as `nilrt-snac`), the `snac.conf` example, WireGuard and firewalld files, and the `nilrt-snac-conflicts` meta-IPK.
 * [tests/unit/](tests/unit/): pytest suite of pure Python logic, run from the source tree on any system by `make check` and by CI.
 * [tests/integration/](tests/integration/): pytest suite, installed alongside the package so it can run on a target.
 * [tests/system/](tests/system/): manual harnesses (a firewalld network-namespace test, a Windows-host WireGuard fixture). Not run by CI.
