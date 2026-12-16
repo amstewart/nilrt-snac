@@ -37,7 +37,6 @@ def offlinecmd(*args: str):
 
 def check_target(policy: str, expected: str = "REJECT") -> bool:
     "Verifies firewall-cmd --policy=POLICY --get-target matches what is expected."
-
     actual: str = subprocess.getoutput(f"firewall-cmd --permanent --policy={policy} --get-target")
     if expected == actual:
         return True
@@ -46,10 +45,11 @@ def check_target(policy: str, expected: str = "REJECT") -> bool:
 
 
 def check_service(scope: str, service: str, expected: str = "yes") -> bool:
-    """Verifies firewall-cmd (--policy=POLICY/--zone=ZONE/etc.) --query-service=SERVICE
+    """Verifies whether a zone or policy enables a service.
+
+    Checks that firewall-cmd (--policy=POLICY/--zone=ZONE/etc.) --query-service=SERVICE
     matches what is expected.
     """
-
     actual: str = subprocess.getoutput(
         f"firewall-cmd --permanent {scope} --query-service={service}"
     )
@@ -60,10 +60,11 @@ def check_service(scope: str, service: str, expected: str = "yes") -> bool:
 
 
 def check_service_info(service: str, query: str, expected: str) -> bool:
-    """Verifies firewall-cmd --service=SERVICE (--get-ports/--get-description/etc.)
+    """Verifies a setting of a service definition.
+
+    Checks that firewall-cmd --service=SERVICE (--get-ports/--get-description/etc.)
     matches what is expected.
     """
-
     actual: str = subprocess.getoutput(f"firewall-cmd --permanent --service={service} {query}")
     if expected == actual:
         return True
@@ -101,8 +102,10 @@ def declared_dropin_services(open_d: pathlib.Path = DROPINS_OPEN_D) -> list:
 
 
 def firewall_views() -> list:
-    """Returns the firewalld configurations to verify, as (name, firewall-cmd
-    option) pairs: the permanent one, and the runtime one while firewalld runs.
+    """Returns the firewalld configurations to verify.
+
+    They are (name, firewall-cmd option) pairs: the permanent one, and the
+    runtime one while firewalld runs.
 
     A runtime change takes effect at once but is lost on reload; a permanent
     one takes effect only on reload. Both must be right.
@@ -136,8 +139,9 @@ def check_core_services_not_public() -> bool:
 
 
 def allows_tcp_port(port_specs: list, port: int) -> bool:
-    """Returns whether firewalld port specs such as '80/tcp' or '1-1024/tcp'
-    include the given TCP port.
+    """Returns whether firewalld port specs include the given TCP port.
+
+    The specs are those that firewall-cmd lists, such as '80/tcp' or '1-1024/tcp'.
     """
     for spec in port_specs:
         ports, _, protocol = spec.partition("/")
@@ -153,8 +157,10 @@ def allows_tcp_port(port_specs: list, port: int) -> bool:
 
 
 def check_http_egress_blocked() -> bool:
-    """Verifies that no outbound SNAC policy allows unencrypted HTTP, either as
-    the http service or as a port that includes 80/tcp.
+    """Verifies that no outbound SNAC policy allows unencrypted HTTP.
+
+    The policies must allow it neither as the http service nor as a port that
+    includes 80/tcp.
     """
     valid = True
     for view, option in firewall_views():
@@ -180,8 +186,10 @@ def check_http_egress_blocked() -> bool:
 
 
 def policy_info(option: list, policy: str = DROPINS_POLICY) -> dict:
-    """Returns a policy's settings from 'firewall-cmd --info-policy' as a dict
-    of lists, or None if firewalld does not know the policy.
+    """Returns a policy's settings from 'firewall-cmd --info-policy'.
+
+    The settings are a dict of lists, or None if firewalld does not know the
+    policy.
     """
     command = " ".join(["firewall-cmd", *option, f"--info-policy={policy}"])
     status, output = subprocess.getstatusoutput(command)
@@ -196,8 +204,10 @@ def policy_info(option: list, policy: str = DROPINS_POLICY) -> dict:
 
 
 def check_dropins() -> bool:
-    """Verifies the ni-dropins policy is wired to the plain network and the
-    WireGuard tunnel, and opens every service declared by a drop-in marker.
+    """Verifies the ni-dropins policy.
+
+    The policy must be wired to the plain network and the WireGuard tunnel,
+    and open every service declared by a drop-in marker.
     """
     valid = True
     declared = declared_dropin_services()

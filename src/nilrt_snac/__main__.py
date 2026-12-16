@@ -43,7 +43,21 @@ def get_version() -> str:
 
 
 def get_enabled_modules(config_file_path: Path = Path("/etc/snac/snac.conf")) -> Dict[str, bool]:
-    """Read the config file and return a dict of module enabled states. Strict validation and error reporting."""
+    """Read which modules the [modules] section of the config file enables.
+
+    The file is validated strictly: a malformed file, an unknown module name, or a value other
+    than "enabled" or "disabled" is an error.
+
+    Args:
+        config_file_path: The config file. Without it, or its [modules] section, every module is
+            enabled.
+
+    Returns:
+        Whether each module that the file names is enabled.
+
+    Raises:
+        SNACError: If the file is not valid.
+    """
     enabled_modules: Dict[str, bool] = {}
     valid_names = {c.name for c in CONFIGS}
     if config_file_path.exists():

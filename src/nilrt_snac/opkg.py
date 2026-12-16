@@ -68,7 +68,6 @@ class OpkgHelper:  # noqa: D101 - Missing docstring in public class (auto-genera
         force_depends: bool = False,
     ) -> None:
         """Remove (de-install) packages from the system."""
-
         logger.info(f"Removing IPK: {package}")
 
         # Bail out if the package is not installed.

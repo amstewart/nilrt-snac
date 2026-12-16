@@ -9,7 +9,7 @@ __all__ = ["GraphicalConfig"]
 
 
 class GraphicalConfig(BaseConfig):
-    """The graphical configuration for SNAC is to deconfigure the X11, embedded UI, and other components that are useful only when using the graphical UI."""
+    """Deconfigure X11, the embedded UI and other components only the graphical UI uses."""
 
     def __init__(self):
         super().__init__("graphical")

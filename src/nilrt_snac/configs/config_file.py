@@ -103,21 +103,20 @@ class ConfigFile:
 
         Returns: True if the key is found, False otherwise.
         """
-
         exact_pattern = re.compile(rf"^\s*{re.escape(key)}\s*$", re.MULTILINE)
         return bool(exact_pattern.search(self._config))
 
 
 class EqualsDelimitedConfigFile(ConfigFile):
     def get(self, key: str) -> str:
-        """
-        Return the value for the first line where the left side of '=' matches the key (ignoring whitespace).
+        """Return the value of the first line whose key matches, ignoring whitespace.
 
         Args:
             key: The key to search for (left side of equals).
 
         Returns:
-            The value (right side of equals) for the first matching line, or an empty string if not found.
+            The value (right side of equals) for the first matching line, or an empty string if
+            not found.
         """
         for line in self._config.splitlines():
             parts = line.split("=", 1)

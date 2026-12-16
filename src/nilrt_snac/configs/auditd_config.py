@@ -143,8 +143,8 @@ class AuditdConfig(BaseConfig):
                 audit_email_rule_file.chmod(0o700)
                 audit_email_rule_file.save(dry_run, log_contents=False)
             elif audit_email_rule_file.contains(ALERT_RECIPIENT_RE):
-                # Keep the SMTP settings that the user filled in; only update the recipient. Don't log
-                # the script, which then contains the SMTP password.
+                # Keep the SMTP settings that the user filled in; only update the recipient.
+                # Don't log the script, which then contains the SMTP password.
                 # is_valid_email() rejects quotes and backslashes, so the address is safe here.
                 audit_email_rule_file.update(ALERT_RECIPIENT_RE, rf"\g<1>'{audit_email}'\g<2>")
                 audit_email_rule_file.save(dry_run, log_contents=False)

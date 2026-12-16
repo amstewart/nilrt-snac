@@ -23,7 +23,7 @@ class ClamAVConfig(BaseConfig):
         self._opkg_helper = opkg_helper
 
     def configure(self, args: argparse.Namespace) -> None:
-        """ClamAV must be installed manually by the user."""
+        """Print a notice if ClamAV isn't installed, since the user must install it."""
         # Check if any ClamAV package is installed
         installed_packages = [
             pkg for pkg in self.package_names if self._opkg_helper.is_installed(pkg)

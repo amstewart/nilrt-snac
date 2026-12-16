@@ -20,7 +20,7 @@ class USBGuardConfig(BaseConfig):
         self._opkg_helper = opkg_helper
 
     def configure(self, args: argparse.Namespace) -> None:
-        """USBGuard must be installed manually by the user."""
+        """Print a notice if USBGuard isn't installed, since the user must install it."""
         if not self._opkg_helper.is_installed(self.package_name):
             print("USBGuard configuration: Manual installation required")
 

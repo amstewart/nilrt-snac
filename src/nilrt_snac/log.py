@@ -305,8 +305,8 @@ def logging_context(command: str, args: List[str]):
             try:
                 fd = os.open(
                     log_path,
-                    os.O_WRONLY | os.O_CREAT | os.O_EXCL,
-                    LOG_PERMISSIONS,  # Fail if exists
+                    os.O_WRONLY | os.O_CREAT | os.O_EXCL,  # Fail if exists
+                    LOG_PERMISSIONS,
                 )
                 break  # Successfully opened
             except FileExistsError:
