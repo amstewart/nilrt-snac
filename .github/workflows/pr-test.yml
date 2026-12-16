@@ -51,3 +51,20 @@ jobs:
         run: |
           make dist
           tar --list -f ./nilrt-snac-*.tar.gz
+      - name: make install from the dist tarball
+        run: |
+          # Unpack outside the checkout, so that nothing comes from git.
+          distdir=$(mktemp -d)
+          tar -C "${distdir}" -xzf ./nilrt-snac-*.tar.gz
+          make -C "${distdir}" all
+          make -C "${distdir}" install DESTDIR="${distdir}.dist-install"
+
+          make install DESTDIR="${distdir}.git-install"
+          (cd "${distdir}.git-install" && find . | sort) >./git_install_files
+          (cd "${distdir}.dist-install" && find . | sort) >./dist_install_files
+          if diff -u ./git_install_files ./dist_install_files; then
+            echo "OK"
+          else
+            echo "ERROR: the dist tarball installs different files than the git checkout."
+            exit 1
+          fi
