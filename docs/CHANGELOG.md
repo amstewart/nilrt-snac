@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+### Added
+
+* New ``aide`` module for the AIDE file integrity monitor, which NI Linux RT base system images include. ``nilrt-snac configure`` installs ``aide`` if it is missing, and then rebuilds the AIDE baseline in the background, so that AIDE checks don't report the changes that SNAC made. ``nilrt-snac verify`` checks that ``aide`` is installed with its configuration and ``aide-check`` script, that ``/etc/cron.d/aide-check`` still runs ``aide-check`` as root, that ``crond`` is running and not disabled in ``ni-rt.ini``, that ``aide-init`` starts at boot, and that the AIDE baseline matches its checksum. (#102)
+
+
 ### Changed
 
 * The SNAC firewall now blocks outbound HTTP (port 80) on both the plain network and the WireGuard tunnel, and ``nilrt-snac verify`` fails if the ``public-out`` or ``work-out`` policy allows it. Package feeds on other hosts must be served over HTTPS; offline feeds that NI Hardware Manager serves through its SSH connection to the device are not affected. (#99)
