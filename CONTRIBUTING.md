@@ -46,7 +46,7 @@ make all
 
 ## Testing
 
-The nilrt-snac project has unit tests and integration tests, both implemented in pytest.
+The nilrt-snac project has unit tests and integration tests, both implemented in pytest, and a system test that drives a target over SSH.
 
 The unit tests (`tests/unit`) run from the source tree, on any system, without installing the project.
 Run them with `make check`.
@@ -69,6 +69,44 @@ python3 -m pytest ${prefix}/lib/nilrt-snac/tests/integration
 ```
 
 Some test cases are expected to fail, if you install the test to `/usr/local` or on a non-NILRT system.
+
+### System test
+
+The system test (`tests/system/configure-verify.sh`) checks the whole tool on a NILRT target.
+You run it on your development machine, from your working tree.
+It installs the working tree on the target over SSH, runs `nilrt-snac configure -y`, reboots the target, waits for it to come back, and runs `nilrt-snac verify`.
+It passes only if both commands succeed.
+
+**It irreversibly reconfigures the target**, so only run it against a testbench, such as the NILRT QEMU VM.
+It asks for confirmation, unless you pass `-y`.
+
+To use the NILRT QEMU VM (`nilrt-x64-qemu`), boot it with the `start-vm.sh` script that comes with it.
+`-f` forwards a port on your machine to the VM's SSH port, and `-s` keeps the disk image unchanged, so that the VM is pristine again each time you start it.
+
+```bash
+./start-vm.sh -s -f 2222
+```
+
+Then point the test at the VM:
+
+```bash
+tests/system/configure-verify.sh -p 2222 root@localhost
+```
+
+For a real target, give its SSH destination instead, e.g. `root@10.0.0.2`.
+
+* Log in as root.
+  With NILRT's default empty root password, or with an SSH key, the test doesn't ask for a password.
+  If root has a password, the test asks for it twice: once before the reboot and once after it.
+* Pass options to `ssh` with `-o`, e.g. `-o IdentityFile=~/.ssh/id_ed25519`.
+  Each VM image has its own host key, and all of them are at `localhost`, so for the VM you may want `-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null`.
+* `-V` skips `configure` and the reboot: it only installs the working tree and runs `verify`, e.g. to check a target that is already configured.
+* `-t` sets how many seconds to wait for the target to come back after the reboot (default 300).
+* The test installs into `/usr/local` on the target, and runs `/usr/local/sbin/nilrt-snac`, so a `nilrt-snac` package installed from a feed doesn't get in the way.
+* The logs of each run stay on the target, in `/var/log/nilrt-snac/`; the summary lists them.
+* It builds the install with `make install DESTDIR=...` on your machine, so it needs the [development dependencies](#development-dependencies), `git` and `ssh` there.
+
+Run `tests/system/configure-verify.sh -h` for all the options.
 
 
 ## Upstreaming Changes
