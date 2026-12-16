@@ -12,7 +12,8 @@ Read these before making non-trivial changes:
 * [CONTRIBUTING.md](CONTRIBUTING.md): build, test, DCO sign-off.
 * [dev/MAINTENANCE.md](dev/MAINTENANCE.md): versioning and releases.
 * [dev/conventions/python.md](dev/conventions/python.md): Python conventions, such as declaring each module's public names in `__all__`.
-* [dev/design/](dev/design/): design docs; read the matching one before changing a subsystem it covers (e.g. [firewall.md](dev/design/firewall.md) for `firewall_config.py`).
+* [dev/design/](dev/design/README.md): design docs.
+  The [overview](dev/design/README.md) covers the whole SNAC configuration and links one doc per config module; read a module's doc before changing it (e.g. [firewall.md](dev/design/firewall.md) for `firewall_config.py`).
 
 
 ## Glossary
