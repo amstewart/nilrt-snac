@@ -5,7 +5,7 @@ import os
 import pwd
 from unittest.mock import patch
 
-from nilrt_snac._common import _check_owner
+from nilrt_snac.common import _check_owner
 
 
 def _passwd(name: str, uid: int) -> pwd.struct_passwd:

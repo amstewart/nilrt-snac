@@ -7,9 +7,9 @@ import textwrap
 from typing import List, Optional
 
 from nilrt_snac import logger
-from nilrt_snac._configs._base_config import _BaseConfig
-from nilrt_snac._common import _check_group_ownership, _check_owner, _check_permissions, _cmd
-from nilrt_snac._configs._config_file import EqualsDelimitedConfigFile, _ConfigFile
+from nilrt_snac.configs.base_config import _BaseConfig
+from nilrt_snac.common import _check_group_ownership, _check_owner, _check_permissions, _cmd
+from nilrt_snac.configs.config_file import EqualsDelimitedConfigFile, _ConfigFile
 from nilrt_snac.opkg import opkg_helper
 
 # The recipient line of the audit_email_alert.pl template.

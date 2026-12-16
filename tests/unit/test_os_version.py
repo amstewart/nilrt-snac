@@ -4,10 +4,10 @@ from unittest.mock import patch
 import pytest
 
 from nilrt_snac import Errors, SNACError
-from nilrt_snac import _common
-from nilrt_snac import _pre_reqs
+from nilrt_snac import common
+from nilrt_snac import pre_reqs
 from nilrt_snac.__main__ import _parse_args
-from nilrt_snac._pre_reqs import _check_os_supported, verify_prereqs
+from nilrt_snac.pre_reqs import _check_os_supported, verify_prereqs
 
 
 def _nilrt_os_release(version_id: str) -> str:
@@ -35,32 +35,32 @@ def os_release(tmp_path):
     def write(content: str):
         path.write_text(content)
 
-    with patch.object(_common, "OS_RELEASE_PATH", path):
+    with patch.object(common, "OS_RELEASE_PATH", path):
         yield write
 
 
 def test_read_os_release_strips_quotes(os_release):
     os_release(_nilrt_os_release("12.0") + "# comment\n\nVARIANT_ID='runmode'\n")
-    fields = _common.read_os_release()
+    fields = common.read_os_release()
     assert fields["ID"] == "nilrt"
     assert fields["VERSION_ID"] == "12.0"
     assert fields["PRETTY_NAME"] == "NI Linux Real-Time 12.0 (scarthgap)"
     assert fields["VARIANT_ID"] == "runmode"
-    assert _common.get_distro() == "nilrt"
+    assert common.get_distro() == "nilrt"
 
 
 def test_read_os_release_keeps_unquoted_words(os_release):
     os_release("VERSION_ID=12.0 rc1\nEMPTY=\nQUOTED_EMPTY=\"\"\n")
-    fields = _common.read_os_release()
+    fields = common.read_os_release()
     assert fields["VERSION_ID"] == "12.0 rc1"
     assert fields["EMPTY"] == ""
     assert fields["QUOTED_EMPTY"] == ""
 
 
 def test_read_os_release_missing_file(tmp_path):
-    with patch.object(_common, "OS_RELEASE_PATH", tmp_path / "missing"):
-        assert _common.read_os_release() == {}
-        assert _common.get_distro() is None
+    with patch.object(common, "OS_RELEASE_PATH", tmp_path / "missing"):
+        assert common.read_os_release() == {}
+        assert common.get_distro() is None
 
 
 @pytest.mark.parametrize("version_id", ["12", "12.0", "12.1", "12.10", "12.0.1"])
@@ -105,8 +105,8 @@ def test_force_overrides_check(os_release, caplog):
 def mock_env_checks():
     """Stub out the root and safemode checks so they pass on any host."""
     with (
-        patch.object(_pre_reqs, "_check_euid_root") as euid,
-        patch.object(_pre_reqs, "_check_runmode") as runmode,
+        patch.object(pre_reqs, "_check_euid_root") as euid,
+        patch.object(pre_reqs, "_check_runmode") as runmode,
     ):
         yield euid, runmode
 

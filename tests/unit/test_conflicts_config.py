@@ -10,8 +10,8 @@ import pytest
 from nilrt_snac import Errors, SNACError
 from nilrt_snac import opkg
 from nilrt_snac.__main__ import _get_enabled_modules
-from nilrt_snac._configs import CONFIGS
-from nilrt_snac._configs._conflicts_config import IPK_PATH, _ConflictsConfig
+from nilrt_snac.configs import CONFIGS
+from nilrt_snac.configs.conflicts_config import IPK_PATH, _ConflictsConfig
 
 CONTROL_PATH = pathlib.Path(__file__).resolve().parents[2] / "src" / "nilrt-snac-conflicts" / "control"
 # The packages that SNAC forbids.

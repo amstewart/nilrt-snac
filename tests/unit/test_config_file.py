@@ -5,7 +5,7 @@ import pathlib
 
 import pytest
 
-from nilrt_snac._configs._config_file import EqualsDelimitedConfigFile
+from nilrt_snac.configs.config_file import EqualsDelimitedConfigFile
 
 
 def _set(tmp_path: pathlib.Path, text: str, key: str, value: str) -> str:

@@ -9,11 +9,11 @@ from contextlib import ExitStack
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from nilrt_snac._pre_reqs import _check_euid_root, verify_prereqs
+from nilrt_snac.pre_reqs import _check_euid_root, verify_prereqs
 from nilrt_snac.opkg import opkg_helper
-from nilrt_snac._configs import CONFIGS
+from nilrt_snac.configs import CONFIGS
 from nilrt_snac import Errors, logger, SNACError
-from nilrt_snac._logging import logging_context
+from nilrt_snac.log import logging_context
 
 PROG_NAME = "nilrt-snac"
 VERSION_DESCRIPTION = """\

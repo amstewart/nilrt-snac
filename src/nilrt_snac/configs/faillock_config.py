@@ -1,6 +1,6 @@
 import argparse
 
-from nilrt_snac._configs._base_config import _BaseConfig
+from nilrt_snac.configs.base_config import _BaseConfig
 
 from nilrt_snac import logger
 from nilrt_snac.opkg import opkg_helper

@@ -4,8 +4,8 @@ import subprocess
 from typing import List
 
 from nilrt_snac import logger
-from nilrt_snac._common import get_distro
-from nilrt_snac._logging import run_with_logging
+from nilrt_snac.common import get_distro
+from nilrt_snac.log import run_with_logging
 
 OPKG_SNAC_CONF = "/etc/opkg/snac.conf"
 

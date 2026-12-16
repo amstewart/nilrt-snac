@@ -11,7 +11,7 @@ from pathlib import Path
 import shutil
 
 import nilrt_snac
-import nilrt_snac._pre_reqs
+import nilrt_snac.pre_reqs
 
 
 def test_conflicts_ipk():
@@ -25,8 +25,8 @@ def test_opkg_binary():
 
 def test_supported_distro():
 	"""This package only works on supported NI LinuxRT versions, in runmode."""
-	nilrt_snac._pre_reqs._check_os_supported()  # assert no raise
-	nilrt_snac._pre_reqs._check_runmode()       # assert no raise
+	nilrt_snac.pre_reqs._check_os_supported()  # assert no raise
+	nilrt_snac.pre_reqs._check_runmode()       # assert no raise
 
 
 def test_wireguard_conf():

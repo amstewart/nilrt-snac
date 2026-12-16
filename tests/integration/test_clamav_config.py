@@ -7,7 +7,7 @@ import tempfile
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
-from nilrt_snac._configs._clamav_config import _ClamAVConfig
+from nilrt_snac.configs.clamav_config import _ClamAVConfig
 
 
 class TestClamAVConfig:

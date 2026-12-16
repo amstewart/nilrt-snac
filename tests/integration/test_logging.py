@@ -14,7 +14,7 @@ from subprocess import CompletedProcess
 
 import pytest
 
-from nilrt_snac import Errors, _logging
+from nilrt_snac import Errors, log
 from nilrt_snac import __main__ as snac_main
 
 from .fixtures import nilrt_snac_cli
@@ -354,16 +354,16 @@ def test_verify_log_records_exit_code(nilrt_snac_cli):
 def tmp_log_dir(tmp_path, monkeypatch):
     """Point nilrt-snac's log directory at a temporary directory."""
     log_dir = tmp_path / "nilrt-snac"
-    monkeypatch.setattr(_logging, "LOG_DIR", log_dir)
+    monkeypatch.setattr(log, "LOG_DIR", log_dir)
     monkeypatch.setattr(
-        _logging, "_create_log_directory", lambda: log_dir.mkdir(parents=True, exist_ok=True)
+        log, "_create_log_directory", lambda: log_dir.mkdir(parents=True, exist_ok=True)
     )
     return log_dir
 
 
 @pytest.mark.parametrize("return_code", [Errors.EX_OK, Errors.EX_CHECK_FAILURE])
 def test_logging_context_records_exit_code(tmp_log_dir, return_code):
-    with _logging.logging_context("verify", ["verify", "--log"]) as log_session:
+    with log.logging_context("verify", ["verify", "--log"]) as log_session:
         log_session.return_code = return_code
 
     log_content = log_session.log_path.read_text()
@@ -372,7 +372,7 @@ def test_logging_context_records_exit_code(tmp_log_dir, return_code):
 
 def test_logging_context_records_error_on_uncaught_exception(tmp_log_dir):
     with pytest.raises(RuntimeError):
-        with _logging.logging_context("verify", ["verify", "--log"]) as log_session:
+        with log.logging_context("verify", ["verify", "--log"]) as log_session:
             raise RuntimeError("boom")
 
     log_content = log_session.log_path.read_text()
@@ -381,7 +381,7 @@ def test_logging_context_records_error_on_uncaught_exception(tmp_log_dir):
 
 def test_logging_context_records_sigint_status_on_keyboard_interrupt(tmp_log_dir):
     with pytest.raises(KeyboardInterrupt):
-        with _logging.logging_context("configure", ["configure"]) as log_session:
+        with log.logging_context("configure", ["configure"]) as log_session:
             raise KeyboardInterrupt
 
     log_content = log_session.log_path.read_text()
@@ -389,7 +389,7 @@ def test_logging_context_records_sigint_status_on_keyboard_interrupt(tmp_log_dir
 
 
 def test_logging_context_records_unknown_exit_code_when_unset(tmp_log_dir):
-    with _logging.logging_context("verify", ["verify", "--log"]) as log_session:
+    with log.logging_context("verify", ["verify", "--log"]) as log_session:
         pass
 
     log_content = log_session.log_path.read_text()

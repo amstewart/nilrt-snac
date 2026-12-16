@@ -6,7 +6,7 @@ import shlex
 import stat
 from typing import Dict, Optional
 
-from nilrt_snac._logging import run_with_logging
+from nilrt_snac.log import run_with_logging
 
 OS_RELEASE_PATH = pathlib.Path("/etc/os-release")
 

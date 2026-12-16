@@ -33,7 +33,7 @@ This process should only be performed by a repo maintainer.
 	```
 3. Review PRs since the last release. Ensure that all notable changes are represented in the CHANGELOG.
 	1. Commit any CHANGELOG updates.
-	2. Check that `MIN_OS_VERSION` and `MAX_OS_VERSION` in `src/nilrt_snac/_pre_reqs.py` cover the NILRT versions this release supports.
+	2. Check that `MIN_OS_VERSION` and `MAX_OS_VERSION` in `src/nilrt_snac/pre_reqs.py` cover the NILRT versions this release supports.
 4. Tag and sign the HEAD.
 	The tag sets the version of every build of this commit; `git describe` only uses annotated tags, which `--sign` makes.
 	```bash

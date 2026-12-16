@@ -4,8 +4,8 @@ import re
 import subprocess
 from typing import Optional, Tuple
 
-from nilrt_snac._common import read_os_release
-from nilrt_snac._logging import run_with_logging
+from nilrt_snac.common import read_os_release
+from nilrt_snac.log import run_with_logging
 from nilrt_snac.opkg import opkg_helper
 
 from nilrt_snac import Errors, SNACError, logger

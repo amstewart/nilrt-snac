@@ -7,7 +7,7 @@ import pytest
 
 from nilrt_snac import Errors, SNACError
 from nilrt_snac.__main__ import _get_enabled_modules
-from nilrt_snac._configs import CONFIGS
+from nilrt_snac.configs import CONFIGS
 
 SNAC_CONF_EXAMPLE = pathlib.Path(__file__).resolve().parents[2] / "src" / "snac.conf"
 

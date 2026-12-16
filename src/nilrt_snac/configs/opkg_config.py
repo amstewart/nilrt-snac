@@ -2,9 +2,9 @@ import argparse
 import pathlib
 import textwrap
 
-from nilrt_snac._configs._base_config import _BaseConfig
-from nilrt_snac._configs._config_file import _ConfigFile
-from nilrt_snac._logging import run_with_logging
+from nilrt_snac.configs.base_config import _BaseConfig
+from nilrt_snac.configs.config_file import _ConfigFile
+from nilrt_snac.log import run_with_logging
 
 from nilrt_snac import logger
 from nilrt_snac.opkg import OPKG_SNAC_CONF, opkg_helper

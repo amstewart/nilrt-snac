@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from nilrt_snac._configs import _wireguard_config
+from nilrt_snac.configs import wireguard_config
 
 IFPLUGD_CONF = """\
 INTERFACES=auto
@@ -38,18 +38,18 @@ def fake_root(tmp_path):
             return subprocess.CompletedProcess(argv, 0, stdout=b"genkey\n")
         return subprocess.CompletedProcess(argv, 0, stdout=f"pub({kwargs['input']})\n")
 
-    config = _wireguard_config._WireguardConfig()
+    config = wireguard_config._WireguardConfig()
     with (
         patch.object(
-            _wireguard_config, "_ConfigFile", side_effect=rooted(_wireguard_config._ConfigFile)
+            wireguard_config, "_ConfigFile", side_effect=rooted(wireguard_config._ConfigFile)
         ),
         patch.object(
-            _wireguard_config,
+            wireguard_config,
             "EqualsDelimitedConfigFile",
-            side_effect=rooted(_wireguard_config.EqualsDelimitedConfigFile),
+            side_effect=rooted(wireguard_config.EqualsDelimitedConfigFile),
         ),
-        patch.object(_wireguard_config, "run_with_logging"),
-        patch.object(_wireguard_config.subprocess, "run", side_effect=fake_run) as run,
+        patch.object(wireguard_config, "run_with_logging"),
+        patch.object(wireguard_config.subprocess, "run", side_effect=fake_run) as run,
         patch.object(config._opkg_helper, "install"),
     ):
         yield config, tmp_path / "etc" / "ifplugd" / "ifplugd.conf", run
@@ -75,7 +75,7 @@ def test_configure_adds_one_ifplugd_block_across_runs(fake_root):
 
 def test_configure_collapses_duplicate_ifplugd_blocks(fake_root):
     config, ifplugd_conf, _ = fake_root
-    block = _wireguard_config._IFPLUGD_BLOCK
+    block = wireguard_config._IFPLUGD_BLOCK
     ifplugd_conf.write_text(IFPLUGD_CONF + block * 3)
 
     _configure(config)

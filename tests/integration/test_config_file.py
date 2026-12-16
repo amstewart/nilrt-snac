@@ -1,6 +1,6 @@
 """Tests for the _ConfigFile helper."""
 
-from nilrt_snac._configs._config_file import _ConfigFile
+from nilrt_snac.configs.config_file import _ConfigFile
 
 
 def test_contains_anchors_match_any_line(tmp_path):

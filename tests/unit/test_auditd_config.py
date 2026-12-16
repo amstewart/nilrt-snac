@@ -11,9 +11,9 @@ from unittest.mock import patch
 
 import pytest
 
-from nilrt_snac._configs import _auditd_config
-from nilrt_snac._configs._auditd_config import _AuditdConfig, is_valid_email
-from nilrt_snac._configs._config_file import EqualsDelimitedConfigFile
+from nilrt_snac.configs import auditd_config
+from nilrt_snac.configs.auditd_config import _AuditdConfig, is_valid_email
+from nilrt_snac.configs.config_file import EqualsDelimitedConfigFile
 
 HOSTNAME = "NI-cRIO-9030-01234567"
 DEFAULT_EMAIL = f"root@{HOSTNAME}"
@@ -36,7 +36,7 @@ def groups() -> Dict[str, int]:
 
 @pytest.fixture
 def cmd():
-    with patch.object(_auditd_config, "_cmd") as cmd:
+    with patch.object(auditd_config, "_cmd") as cmd:
         yield cmd
 
 
@@ -63,7 +63,7 @@ def auditd(tmp_path: pathlib.Path, groups: Dict[str, int], cmd):
 
     with patch.object(config._opkg_helper, "is_installed", return_value=True), \
             patch.object(config._opkg_helper, "install"), \
-            patch.object(_auditd_config.socket, "gethostname", return_value=HOSTNAME), \
+            patch.object(auditd_config.socket, "gethostname", return_value=HOSTNAME), \
             patch("grp.getgrnam", side_effect=getgrnam), \
             patch("pwd.getpwnam", return_value=root), \
             patch("builtins.input", side_effect=AssertionError("unexpected prompt")):
@@ -200,7 +200,7 @@ def test_configure_dry_run_does_not_create_missing_group(auditd, cmd, groups, ca
 
 def _customized_alert_script(config: _AuditdConfig, email: str) -> str:
     """The alert script for email, with SMTP settings filled in as a user would."""
-    script = _auditd_config.format_email_template_text(email)
+    script = auditd_config.format_email_template_text(email)
     script = script.replace("smtp.yourisp.com", "smtp.example.com")
     config.audit_email_rule_path.write_text(script)
     return script
