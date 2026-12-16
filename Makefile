@@ -65,6 +65,7 @@ DIST_FILES = \
 	LICENSE \
 	README.md \
 	Makefile \
+	pyproject.toml \
 
 
 

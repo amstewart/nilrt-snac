@@ -7,3 +7,11 @@ __pycache__/
 
 # pytest generated files
 **/.pytest_cache
+
+# pip and setuptools generated files
+/build/
+/dist/
+*.egg-info/
+
+# developer virtual environment
+/.venv/

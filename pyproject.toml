@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77", "setuptools-scm>=9"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nilrt-snac"
+description = "Put NI Linux RT devices into a Secured, Network-Attached Configuration (SNAC)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+# The package runs on NILRT targets, so it uses only the standard library.
+dependencies = []
+dynamic = ["version"]
+# No [project.scripts]: nilrt-snac must only run on a NILRT target, which installs it with
+# `make install`.
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["nilrt_snac*"]
+
+[tool.setuptools_scm]
+# Number builds after a release tag as post-releases of it, as `git describe` does:
+# v3.2.0-61-g07cdfbb88 gives 3.2.0.post61+g07cdfbb88.
+version_scheme = "post-release"

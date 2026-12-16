@@ -68,13 +68,15 @@ Follow [_sudo_config.py](src/nilrt_snac/_configs/_sudo_config.py) or [_ntp_confi
 ## Constraints
 
 * The target provides only `bash` and `python3`. Use only the standard library in `src/nilrt_snac/`; ask before adding any dependency.
-* There is no `setup.py` or `pyproject.toml`. The [Makefile](Makefile) installs files directly:
+* Targets have no pip, so the [Makefile](Makefile) installs files directly, for NI's package build and on testbenches:
   * New `.py` files under `src/nilrt_snac/` are picked up automatically.
   * New `.py` and `.ini` files under `tests/unit/` are added to `make dist` automatically.
   * New `.py` and `.ini` files under `tests/integration/` are added to `make dist` and `make install` automatically.
     Other file types there need a Makefile change.
   * New `.py`, `.sh` and `.conf` files under `tests/system/` are added to `make dist` and `make install` automatically.
   * New files under `src/` must be added to `SRC_FILES` and to the `install`, `mkinstalldirs` and `uninstall` targets.
+* [pyproject.toml](pyproject.toml) lets developers install the package into a virtual environment with `pip install -e .`, for tools such as linters; see [CONTRIBUTING.md](CONTRIBUTING.md).
+  Don't add a console script to it: the tool must never run on a development machine.
 * No linter or formatter is configured. Match the surrounding code: 4-space indents, type hints, lines up to about 100 columns, Google-style docstrings.
 * Don't bump `__version__` or add tags; maintainers do that at release time.
 

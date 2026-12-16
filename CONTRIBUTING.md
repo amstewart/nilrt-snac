@@ -21,6 +21,20 @@ Send **security** concerns to the NI Security Team, per the [SECURITY.md](https:
 apt install binutils
 ```
 
+### Python Virtual Environment
+
+To use Python development tools on the package, such as an IDE or a linter, install it in editable mode into a virtual environment.
+This needs Python 3.11 or later, and a clone with the release tags, from which setuptools-scm makes the package version.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e .
+```
+
+The install has no `nilrt-snac` command, because the tool must only run on NILRT targets.
+`make check` doesn't need the virtual environment: it runs the unit tests from the source tree.
+
 ## Building
 
 Build the project with `make all`.
