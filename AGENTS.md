@@ -70,6 +70,8 @@ Follow [_sudo_config.py](nilrt_snac/_configs/_sudo_config.py) or [_ntp_config.py
 * There is no `setup.py` or `pyproject.toml`. The [Makefile](Makefile) installs files directly:
   * New `.py` files under `nilrt_snac/` are picked up automatically.
   * New `.py` and `.ini` files under `tests/unit/` are added to `make dist` automatically.
+  * New `.py` and `.ini` files under `tests/integration/` are added to `make dist` and `make install` automatically.
+    Other file types there need a Makefile change.
   * New files under `src/` must be added to `SRC_FILES` and to the `install`, `mkinstalldirs` and `uninstall` targets.
 * No linter or formatter is configured. Match the surrounding code: 4-space indents, type hints, lines up to about 100 columns, Google-style docstrings.
 * Don't bump `__version__` or add tags; maintainers do that at release time.
