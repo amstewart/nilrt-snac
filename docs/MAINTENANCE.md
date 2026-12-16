@@ -33,8 +33,8 @@ This process should only be performed by a repo maintainer.
 	```bash
 	git tag --sign v${major}.${minor}.${patch}
 	```
-6. Push the tag to github.
+5. Push the tag to github.
 	```bash
-	git push origin v0.0.0
+	git push origin v${major}.${minor}.${patch}
 	```
-7. Create a [new release](https://github.com/ni/nilrt-snac/releases/new) in Github, attached to the tag you just pushed.
+6. Create a [new release](https://github.com/ni/nilrt-snac/releases/new) in Github, attached to the tag you just pushed.
