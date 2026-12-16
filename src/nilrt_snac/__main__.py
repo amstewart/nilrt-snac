@@ -1,6 +1,7 @@
 """nilrt-snac entry points."""
 
 import argparse
+import importlib.metadata
 import logging
 import sys
 import configparser
@@ -11,12 +12,12 @@ from typing import Dict, List, Optional
 from nilrt_snac._pre_reqs import _check_euid_root, verify_prereqs
 from nilrt_snac.opkg import opkg_helper
 from nilrt_snac._configs import CONFIGS
-from nilrt_snac import Errors, logger, SNACError, __version__
+from nilrt_snac import Errors, logger, SNACError
 from nilrt_snac._logging import logging_context
 
 PROG_NAME = "nilrt-snac"
-VERSION_DESCRIPTION = f"""\
-nilrt-snac {__version__}
+VERSION_DESCRIPTION = """\
+nilrt-snac {version}
 Copyright (C) 2024 NI (Emerson Electric)
 License MIT: MIT License <https://spdx.org/licenses/MIT.html>
 This is free software: you are free to change and redistribute it.
@@ -29,6 +30,14 @@ WARNING_MESSAGE: str = """\
 !!   If you are accessing your system using WiFi, you will lose connection.   !!
 !! ========================================================================== !!
 """
+
+
+def _get_version() -> str:
+    """Return the version of the installed nilrt-snac package, or "unknown" without metadata."""
+    try:
+        return importlib.metadata.version("nilrt-snac")
+    except importlib.metadata.PackageNotFoundError:
+        return "unknown"
 
 
 def _get_enabled_modules(config_file_path: Path = Path("/etc/snac/snac.conf")) -> Dict[str, bool]:
@@ -208,7 +217,7 @@ def main(  # noqa: D103 - Missing docstring in public function (auto-generated n
     opkg_helper.set_dry_run(args.dry_run)
 
     if args.version:
-        print(VERSION_DESCRIPTION)
+        print(VERSION_DESCRIPTION.format(version=_get_version()))
         return Errors.EX_OK
 
     if args.cmd is None:
@@ -246,7 +255,7 @@ def main(  # noqa: D103 - Missing docstring in public function (auto-generated n
                 logger.error(e)
                 return e.return_code
         # Log the invocation inside the logging context, so that it reaches the log file.
-        logger.debug("nilrt-snac %s", __version__)
+        logger.debug("nilrt-snac %s", _get_version())
         logger.debug("Arguments: %s", args)
         try:
             verify_prereqs(dry_run=args.dry_run, force=args.force)

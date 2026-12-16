@@ -34,7 +34,7 @@ Read these before making non-trivial changes:
 * [src/nilrt_snac/\_logging.py](src/nilrt_snac/_logging.py): `run_with_logging()` and `logging_context()`, which tee stdout and stderr to `/var/log/nilrt-snac/`.
 * [src/nilrt_snac/\_pre_reqs.py](src/nilrt_snac/_pre_reqs.py): root, runmode and supported-OS checks.
   The supported NILRT versions are `MIN_OS_VERSION` and `MAX_OS_VERSION`; `--force` overrides only the OS check.
-* [src/nilrt_snac/\_\_init\_\_.py](src/nilrt_snac/__init__.py): `__version__`, `SNACError`, and the `Errors` exit codes.
+* [src/nilrt_snac/\_\_init\_\_.py](src/nilrt_snac/__init__.py): `SNACError` and the `Errors` exit codes.
 * [src/](src/): the Python package, and the installed non-Python files: the [nilrt-snac.sh](src/nilrt-snac.sh) bash wrapper (installed as `nilrt-snac`), the `snac.conf` example, WireGuard and firewalld files, and the `nilrt-snac-conflicts` meta-IPK.
 * [tests/unit/](tests/unit/): pytest suite of pure Python logic, run from the source tree on any system by `make check` and by CI.
 * [tests/integration/](tests/integration/): pytest suite, installed alongside the package so it can run on a target.
@@ -79,7 +79,8 @@ Follow [_sudo_config.py](src/nilrt_snac/_configs/_sudo_config.py) or [_ntp_confi
 * [pyproject.toml](pyproject.toml) lets developers install the package into a virtual environment with `pip install -e .`, for tools such as linters; see [CONTRIBUTING.md](CONTRIBUTING.md).
   Don't add a console script to it: the tool must never run on a development machine.
 * No linter or formatter is configured. Match the surrounding code: 4-space indents, type hints, lines up to about 100 columns, Google-style docstrings.
-* Don't bump `__version__` or add tags; maintainers do that at release time.
+* The source holds no version: it comes from the git tags.
+  Read it with `importlib.metadata.version("nilrt-snac")`, and don't add tags; maintainers do that at release time.
 
 
 ## Build and test

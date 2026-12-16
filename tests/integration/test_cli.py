@@ -1,8 +1,8 @@
 """These tests validate that the nilrt-snac CLI workflows function as expected."""
+from importlib.metadata import version
 from subprocess import CompletedProcess
 import re
 
-from nilrt_snac import __version__
 from .fixtures import nilrt_snac_cli
 
 
@@ -47,8 +47,8 @@ def test_version(nilrt_snac_cli):
 
         # --version stdout should match the following rules.
         stdouts = str(proc.stdout).splitlines(keepends=True)
-        # First line should contain the product name
-        assert re.match(r"^nilrt-snac \d+\.\d+\.\d+$", stdouts[0])
+        # First line should contain the product name and the installed package version.
+        assert stdouts[0] == f"nilrt-snac {version('nilrt-snac')}\n"
         # Second line should be a copyright notice.
         assert re.match(r"^copyright\W.*emerson", stdouts[1], re.IGNORECASE)
         # Third line should be the MIT license declarative
