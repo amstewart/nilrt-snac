@@ -95,9 +95,11 @@ class OpkgHelper:  # noqa: D101 - Missing docstring in public class (auto-genera
     ) -> bool:
         return package in self._installed_packages
 
-    def update(  # noqa: D102 - Missing docstring in public method (auto-generated noqa)
-        self,
-    ) -> None:
+    def update(self) -> None:
+        """Refresh the package lists from the feeds, unless this is a dry run."""
+        if self._dry_run:
+            logger.info("dry-run: Skipping opkg update")
+            return
         self._run(["update"])
 
 
