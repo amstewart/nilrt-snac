@@ -70,9 +70,15 @@ class ConfigFile:
         self._config += value
 
     def exists(self) -> bool:
+        """Return whether the file exists."""
         return self.path.exists()
 
     def chmod(self, mode: int) -> None:
+        """Set the mode that save() gives the file.
+
+        Args:
+            mode: The permission bits, such as 0o600.
+        """
         self._mode = mode
 
     def chown(self, user: str, group: str) -> None:
@@ -108,6 +114,8 @@ class ConfigFile:
 
 
 class EqualsDelimitedConfigFile(ConfigFile):
+    """A configuration file of key=value lines."""
+
     def get(self, key: str) -> str:
         """Return the value of the first line whose key matches, ignoring whitespace.
 

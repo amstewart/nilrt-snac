@@ -1,3 +1,5 @@
+"""The wifi module: disables WiFi."""
+
 import argparse
 import textwrap
 
@@ -10,10 +12,14 @@ __all__ = ["WIFIConfig"]
 
 
 class WIFIConfig(BaseConfig):
+    """Keeps the WiFi kernel modules from loading."""
+
     def __init__(self):
+        """Create the wifi module."""
         super().__init__("wifi")
 
     def configure(self, args: argparse.Namespace) -> None:
+        """Keep cfg80211 and mac80211 from loading, and unload them."""
         print("Disabling WiFi support...")
         config_file = ConfigFile("/etc/modprobe.d/snac_blacklist.conf")
         dry_run: bool = args.dry_run
@@ -46,6 +52,7 @@ class WIFIConfig(BaseConfig):
                 print(unexpected_output, end="")
 
     def verify(self, args: argparse.Namespace) -> bool:
+        """Check that the modprobe config keeps cfg80211 from loading."""
         print("Verifying WiFi support disabled...")
         config_file = ConfigFile("/etc/modprobe.d/snac_blacklist.conf")
         valid = True

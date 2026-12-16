@@ -1,3 +1,5 @@
+"""The auditd module: installs the audit daemon, and restricts access to the logs."""
+
 import argparse
 import grp
 import pathlib
@@ -83,7 +85,10 @@ def is_valid_email(email: Optional[str]) -> bool:
 
 
 class AuditdConfig(BaseConfig):
+    """Installs and configures auditd, and restricts access to the logs."""
+
     def __init__(self):
+        """Create the auditd module."""
         super().__init__("auditd")
         self._opkg_helper = opkg_helper
         self.log_path = pathlib.Path("/var/log")
@@ -93,6 +98,7 @@ class AuditdConfig(BaseConfig):
         self.init_log_permissions_path = pathlib.Path("/etc/init.d/set_log_permissions.sh")
 
     def configure(self, args: argparse.Namespace) -> None:
+        """Install auditd, set up its email alerts, and restrict access to the logs."""
         print("Configuring auditd...")
         dry_run: bool = args.dry_run
 
@@ -202,6 +208,7 @@ class AuditdConfig(BaseConfig):
                 cmd(*"update-rc.d set_log_permissions.sh start 3 S .".split())
 
     def verify(self, args: argparse.Namespace) -> bool:
+        """Check auditd, its config and its permissions, and the permissions of /var/log."""
         print("Verifying auditd configuration...")
         valid: bool = True
 

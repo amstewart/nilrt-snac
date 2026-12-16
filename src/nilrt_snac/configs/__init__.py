@@ -1,3 +1,5 @@
+"""The config modules, and CONFIGS, which lists them in the order they run."""
+
 from typing import List
 
 from nilrt_snac.configs.aide_config import AIDEConfig

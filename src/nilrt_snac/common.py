@@ -1,3 +1,5 @@
+"""Helpers that the config modules share."""
+
 import grp
 import os
 import pathlib

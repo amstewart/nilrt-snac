@@ -1,3 +1,5 @@
+"""The sudo module: makes sudo ask for the password every time."""
+
 import argparse
 import textwrap
 
@@ -9,10 +11,14 @@ __all__ = ["SudoConfig"]
 
 
 class SudoConfig(BaseConfig):
+    """Configures sudo not to cache credentials."""
+
     def __init__(self):
+        """Create the sudo module."""
         super().__init__("sudo")
 
     def configure(self, args: argparse.Namespace) -> None:
+        """Write /etc/sudoers.d/snac, which sets timestamp_timeout to 0."""
         print("Configuring sudo...")
         config_file = ConfigFile("/etc/sudoers.d/snac")
         dry_run: bool = args.dry_run
@@ -24,6 +30,7 @@ class SudoConfig(BaseConfig):
         config_file.save(dry_run)
 
     def verify(self, args: argparse.Namespace) -> bool:
+        """Check that /etc/sudoers.d/snac sets timestamp_timeout to 0."""
         print("Verifying sudo configuration...")
         config_file = ConfigFile("/etc/sudoers.d/snac")
         valid = True

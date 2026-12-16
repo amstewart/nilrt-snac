@@ -1,3 +1,5 @@
+"""The firewall module: installs firewalld, and sets up its zones and policies."""
+
 import argparse
 import pathlib
 import subprocess
@@ -276,11 +278,15 @@ def wait_for_firewalld() -> bool:
 
 
 class FirewallConfig(BaseConfig):
+    """Installs firewalld, and sets up its zones and policies for SNAC."""
+
     def __init__(self):
+        """Create the firewall module."""
         super().__init__("firewall")
         self._opkg_helper = opkg_helper
 
     def configure(self, args: argparse.Namespace) -> None:
+        """Install firewalld, reset its configuration, and set up the SNAC zones and policies."""
         print("Configuring firewall...")
         dry_run: bool = args.dry_run
 
@@ -397,6 +403,7 @@ class FirewallConfig(BaseConfig):
             )
 
     def verify(self, args: argparse.Namespace) -> bool:
+        """Check that firewalld runs, with the SNAC zones, policies and services."""
         print("Verifying firewall configuration...")
         valid: bool = True
 

@@ -1,3 +1,5 @@
+"""The conflicts module: installs the nilrt-snac-conflicts meta-package."""
+
 import argparse
 import subprocess
 
@@ -19,10 +21,12 @@ class ConflictsConfig(BaseConfig):
     """
 
     def __init__(self):
+        """Create the conflicts module."""
         super().__init__("conflicts")
         self._opkg_helper = opkg_helper
 
     def configure(self, args: argparse.Namespace) -> None:
+        """Install the nilrt-snac-conflicts IPK, unless it is already installed."""
         print("Configuring package conflicts...")
         # Check the package name: install() only checks the string it is given, the IPK's path.
         if self._opkg_helper.is_installed(PACKAGE):
@@ -40,6 +44,7 @@ class ConflictsConfig(BaseConfig):
             ) from e
 
     def verify(self, args: argparse.Namespace) -> bool:
+        """Check that the nilrt-snac-conflicts package is installed."""
         print("Verifying package conflicts configuration...")
         if not self._opkg_helper.is_installed(PACKAGE):
             logger.error(f"MISSING: {PACKAGE} not installed")

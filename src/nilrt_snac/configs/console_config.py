@@ -1,3 +1,5 @@
+"""The console module: disables console output."""
+
 import argparse
 import subprocess
 
@@ -10,10 +12,14 @@ __all__ = ["ConsoleConfig"]
 
 
 class ConsoleConfig(BaseConfig):
+    """Disables console output, and removes its settings package."""
+
     def __init__(self):
+        """Create the console module."""
         super().__init__("console")
 
     def configure(self, args: argparse.Namespace) -> None:
+        """Disable console output, and remove sysconfig-settings-console."""
         print("Deconfiguring console access...")
 
         if not args.dry_run:
@@ -28,6 +34,7 @@ class ConsoleConfig(BaseConfig):
         opkg.remove("sysconfig-settings-console", force_depends=True)
 
     def verify(self, args: argparse.Namespace) -> bool:
+        """Check that console output is disabled, and sysconfig-settings-console removed."""
         print("Verifying console access configuration...")
         valid = True
         result = subprocess.run(

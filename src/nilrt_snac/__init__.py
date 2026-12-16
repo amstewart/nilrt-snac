@@ -12,7 +12,9 @@ logger = logging.getLogger(__package__)
 logger.addHandler(logging.NullHandler())
 
 
-class Errors(IntEnum):  # noqa: D101 - Missing docstring in public class (auto-generated noqa)
+class Errors(IntEnum):
+    """The exit codes of nilrt-snac."""
+
     EX_OK = 0
     EX_ERROR = 1
     EX_USAGE = 2
@@ -20,9 +22,15 @@ class Errors(IntEnum):  # noqa: D101 - Missing docstring in public class (auto-g
     EX_CHECK_FAILURE = 129
 
 
-class SNACError(Exception):  # noqa: D101 - Missing docstring in public class (auto-generated noqa)
-    def __init__(  # noqa: D107 - Missing docstring in __init__ (auto-generated noqa)
-        self, message, return_code=Errors.EX_ERROR
-    ):
+class SNACError(Exception):
+    """An error to report to the user, with the exit code that nilrt-snac exits with."""
+
+    def __init__(self, message, return_code=Errors.EX_ERROR):
+        """Create the error.
+
+        Args:
+            message: The message to report.
+            return_code: The exit code, one of ``Errors``.
+        """
         super().__init__(message)
         self.return_code = return_code

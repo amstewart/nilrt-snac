@@ -1,3 +1,5 @@
+"""The opkg module: enables autoremove, and removes the unsupported NI feeds."""
+
 import argparse
 import pathlib
 import textwrap
@@ -12,11 +14,15 @@ __all__ = ["OPKGConfig"]
 
 
 class OPKGConfig(BaseConfig):
+    """Configures opkg for SNAC."""
+
     def __init__(self):
+        """Create the opkg module."""
         super().__init__("opkg")
         self._opkg_helper = opkg_helper
 
     def configure(self, args: argparse.Namespace) -> None:
+        """Enable autoremove, remove /etc/opkg/NI-dist.conf, and update the package lists."""
         print("Configuring opkg...")
         snac_config_file = ConfigFile(OPKG_SNAC_CONF)
         snac_config_file.chmod(0o644)
@@ -37,6 +43,7 @@ class OPKGConfig(BaseConfig):
         self._opkg_helper.update()
 
     def verify(self, args: argparse.Namespace) -> bool:
+        """Check that autoremove is enabled, and /etc/opkg/NI-dist.conf removed."""
         print("Verifying opkg configuration...")
         snac_config_file = ConfigFile(OPKG_SNAC_CONF)
         valid = True

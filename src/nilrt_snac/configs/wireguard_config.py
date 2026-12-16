@@ -1,3 +1,5 @@
+"""The wireguard module: sets up the wglv0 tunnel for legacy NI traffic."""
+
 import argparse
 import pathlib
 import subprocess
@@ -27,12 +29,16 @@ IFPLUGD_BLOCK_RE = (
 
 
 class WireguardConfig(BaseConfig):
+    """Sets up the wglv0 WireGuard interface and its keys."""
+
     def __init__(self):
+        """Create the wireguard module."""
         super().__init__("wireguard")
         self._sysconnf_path = pathlib.Path("/etc/wireguard")
         self._opkg_helper = opkg_helper
 
     def configure(self, args: argparse.Namespace) -> None:
+        """Install wireguard-tools, set up the wglv0 keys and ifplugd, and start wglv0."""
         print("Installing wireguard-tools...")
         config_file = EqualsDelimitedConfigFile(self._sysconnf_path / "wglv0.conf")
         private_key = ConfigFile(self._sysconnf_path / "wglv0.privatekey")
@@ -97,6 +103,7 @@ class WireguardConfig(BaseConfig):
             run_with_logging("/etc/init.d/ni-wireguard-labview", "restart", check=True)
 
     def verify(self, args: argparse.Namespace) -> bool:
+        """Check wireguard-tools, the wglv0 config and keys, and the ifplugd setting."""
         print("Verifying wireguard configuration...")
         config_file = ConfigFile(self._sysconnf_path / "wglv0.conf")
         private_key = ConfigFile(self._sysconnf_path / "wglv0.privatekey")

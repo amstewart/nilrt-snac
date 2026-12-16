@@ -120,7 +120,7 @@ def configure(args: argparse.Namespace) -> int:
 
 
 def verify(args: argparse.Namespace) -> int:
-    """Configure SNAC mode."""
+    """Verify SNAC mode."""
     print("Validating SNAC mode.")
     valid = True
 
@@ -215,9 +215,15 @@ def parse_args(argv: List[str]) -> argparse.Namespace:
     return args
 
 
-def main(  # noqa: D103 - Missing docstring in public function (auto-generated noqa)
-    argv: Optional[List[str]] = None,
-):
+def main(argv: Optional[List[str]] = None):
+    """Run nilrt-snac.
+
+    Args:
+        argv: The command line, starting with the program name. Defaults to sys.argv.
+
+    Returns:
+        The exit code, one of ``Errors``.
+    """
     if argv is None:
         argv = sys.argv
     args = parse_args(argv[1:])

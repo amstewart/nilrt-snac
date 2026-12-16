@@ -1,3 +1,5 @@
+"""The syslog module: installs syslog-ng, and keeps the logs and rotates them."""
+
 import argparse
 
 from nilrt_snac import logger
@@ -10,7 +12,10 @@ __all__ = ["SyslogConfig"]
 
 
 class SyslogConfig(BaseConfig):
+    """Installs syslog-ng, and configures persistent logs and their rotation."""
+
     def __init__(self):
+        """Create the syslog module."""
         super().__init__("syslog")
         self._opkg_helper = opkg_helper
         self.syslog_conf_path = "/etc/syslog-ng/syslog-ng.conf"
@@ -19,6 +24,7 @@ class SyslogConfig(BaseConfig):
         self.logrotate_su_directive = "su root adm"
 
     def configure(self, args: argparse.Namespace) -> None:
+        """Install syslog-ng, make logrotate run as root:adm, and enable persistent logs."""
         print("Configuring syslog-ng...")
         dry_run: bool = args.dry_run
 
@@ -60,6 +66,7 @@ class SyslogConfig(BaseConfig):
             cmd("/etc/init.d/syslog", "restart")
 
     def verify(self, args: argparse.Namespace) -> bool:
+        """Check syslog-ng, the owner of its config, and the logrotate su directives."""
         print("Verifying syslog-ng configuration...")
         valid: bool = True
 

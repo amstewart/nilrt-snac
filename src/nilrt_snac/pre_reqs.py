@@ -1,3 +1,5 @@
+"""Checks that the system is one that nilrt-snac can run on."""
+
 import os
 import pathlib
 import re
@@ -30,8 +32,8 @@ def parse_version(version: str) -> Optional[Tuple[int, ...]]:
     return parts + (0,) * (len(MIN_OS_VERSION) - len(parts))
 
 
-# Check that the effective UID of this bash script is root (UID 0)
 def check_euid_root():
+    """Raise a SNACError unless the effective UID is root (UID 0)."""
     logger.debug("Checking EUID")
     if os.geteuid() != 0:
         raise SNACError("This script must be run as root.", Errors.EX_BAD_ENVIRONMENT)
@@ -73,9 +75,16 @@ def check_os_supported(force: bool = False):
     )
 
 
-def verify_prereqs(  # noqa: D103 - Missing docstring in public function (auto-generated noqa)
-    dry_run: bool = False, force: bool = False
-):
+def verify_prereqs(dry_run: bool = False, force: bool = False):
+    """Check that nilrt-snac can run on this system.
+
+    Args:
+        dry_run: Skip the checks for root and runmode, which only changing the system needs.
+        force: Only warn, rather than fail, if the OS is not a supported NILRT version.
+
+    Raises:
+        SNACError: If a check fails.
+    """
     if not dry_run:
         check_euid_root()
         check_runmode()

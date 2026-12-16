@@ -1,3 +1,5 @@
+"""The tmux module: runs login shells in tmux, which locks them when idle."""
+
 import argparse
 import textwrap
 
@@ -10,11 +12,15 @@ __all__ = ["TmuxConfig"]
 
 
 class TmuxConfig(BaseConfig):
+    """Installs tmux, and starts it for SSH and console logins."""
+
     def __init__(self):
+        """Create the tmux module."""
         super().__init__("tmux")
         self._opkg_helper = opkg_helper
 
     def configure(self, args: argparse.Namespace) -> None:
+        """Install tmux, make it lock after 15 idle minutes, and start it for logins."""
         print("Configuring tmux...")
         snac_config_file = ConfigFile("/usr/share/tmux/conf.d/snac.conf")
         snac_config_file.chmod(0o644)
@@ -43,6 +49,7 @@ class TmuxConfig(BaseConfig):
         profile_file.save(dry_run)
 
     def verify(self, args: argparse.Namespace) -> bool:
+        """Check that tmux is installed, locks when idle, and starts for logins."""
         print("Verifying tmux configuration...")
         snac_config_file = ConfigFile("/usr/share/tmux/conf.d/snac.conf")
         profile_file = ConfigFile("/etc/profile.d/tmux.sh")

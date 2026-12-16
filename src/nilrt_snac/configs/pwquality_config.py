@@ -1,3 +1,5 @@
+"""The pwquality module: enforces password quality and a password history."""
+
 import argparse
 import textwrap
 
@@ -10,11 +12,15 @@ __all__ = ["PWQualityConfig"]
 
 
 class PWQualityConfig(BaseConfig):
+    """Configures PAM to check password quality and remember earlier passwords."""
+
     def __init__(self):
+        """Create the pwquality module."""
         super().__init__("pwquality")
         self._opkg_helper = opkg_helper
 
     def configure(self, args: argparse.Namespace) -> None:
+        """Install libpwquality, and make PAM use it and remember 5 passwords."""
         print("Configuring Password quality...")
         opasswd_file = ConfigFile("/etc/security/opasswd")  # contains password history
         config_file = ConfigFile("/etc/pam.d/common-password")
@@ -37,6 +43,7 @@ class PWQualityConfig(BaseConfig):
         config_file.save(dry_run)
 
     def verify(self, args: argparse.Namespace) -> bool:
+        """Check that libpwquality is installed, and PAM uses it and remembers 5 passwords."""
         print("Verifying Password quality...")
         config_file = ConfigFile("/etc/pam.d/common-password")
         valid = True

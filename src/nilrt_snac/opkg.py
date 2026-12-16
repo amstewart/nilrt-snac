@@ -12,8 +12,14 @@ __all__ = ["OPKG_SNAC_CONF", "OpkgHelper", "opkg_helper"]
 OPKG_SNAC_CONF = "/etc/opkg/snac.conf"
 
 
-class OpkgHelper:  # noqa: D101 - Missing docstring in public class (auto-generated noqa)
-    def __init__(self) -> None:  # noqa: D107 - Missing docstring in __init__ (auto-generated noqa)
+class OpkgHelper:
+    """Installs and removes packages with opkg, and keeps track of which are installed.
+
+    Call ``set_dry_run()`` before ``install()`` or ``remove()``.
+    """
+
+    def __init__(self) -> None:
+        """Read the list of installed packages, on NILRT only."""
         self._installed_packages: List[str] = []
         # This runs before the prereqs are checked
         if get_distro() != "nilrt":
@@ -27,9 +33,18 @@ class OpkgHelper:  # noqa: D101 - Missing docstring in public class (auto-genera
             if len(pkg) > 1:
                 self._installed_packages.append(pkg[0])
 
-    def _run(  # noqa: D102 - Missing docstring in public method (auto-generated noqa)
-        self, command: List[str]
-    ) -> str:
+    def _run(self, command: List[str]) -> str:
+        """Run opkg and return its output.
+
+        Args:
+            command: The opkg arguments.
+
+        Returns:
+            The standard output of opkg.
+
+        Raises:
+            RuntimeError: If opkg fails.
+        """
         result = subprocess.run(["opkg"] + command, stdout=subprocess.PIPE)
 
         if result.returncode != 0:
@@ -39,14 +54,21 @@ class OpkgHelper:  # noqa: D101 - Missing docstring in public class (auto-genera
 
         return result.stdout.decode()
 
-    def set_dry_run(  # noqa: D102 - Missing docstring in public method (auto-generated noqa)
-        self, dry_run: bool
-    ) -> None:
+    def set_dry_run(self, dry_run: bool) -> None:
+        """Set whether ``install()`` and ``remove()`` only log the packages, without running opkg.
+
+        Args:
+            dry_run: True to leave the system unchanged.
+        """
         self._dry_run = dry_run
 
-    def install(  # noqa: D102 - Missing docstring in public method (auto-generated noqa)
-        self, package: str, force_reinstall: bool = False
-    ) -> None:
+    def install(self, package: str, force_reinstall: bool = False) -> None:
+        """Install a package, unless it is already installed.
+
+        Args:
+            package: The name of the package.
+            force_reinstall: Pass --force-reinstall to opkg.
+        """
         if not self.is_installed(package):
             logger.info(f"Installing IPK: {package}")
             cmd = ["opkg", "install"]
@@ -67,7 +89,16 @@ class OpkgHelper:  # noqa: D101 - Missing docstring in public class (auto-genera
         force_essential: bool = False,
         force_depends: bool = False,
     ) -> None:
-        """Remove (de-install) packages from the system."""
+        """Remove (de-install) a package from the system.
+
+        Args:
+            package: The name of the package.
+            autoremove: Also remove the packages that were installed only as its dependencies.
+            ignore_installed: Run opkg even if the package isn't listed as installed, ignore
+                whether opkg fails, and leave the list of installed packages unchanged.
+            force_essential: Remove the package even if it is essential.
+            force_depends: Remove the package even if other packages depend on it.
+        """
         logger.info(f"Removing IPK: {package}")
 
         # Bail out if the package is not installed.
@@ -90,9 +121,15 @@ class OpkgHelper:  # noqa: D101 - Missing docstring in public class (auto-genera
         if not ignore_installed:
             self._installed_packages.remove(package)
 
-    def is_installed(  # noqa: D102 - Missing docstring in public method (auto-generated noqa)
-        self, package: str
-    ) -> bool:
+    def is_installed(self, package: str) -> bool:
+        """Return whether a package is installed.
+
+        Args:
+            package: The name of the package.
+
+        Returns:
+            True if the package is in the list of installed packages.
+        """
         return package in self._installed_packages
 
     def update(self) -> None:

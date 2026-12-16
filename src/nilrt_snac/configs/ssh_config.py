@@ -1,3 +1,5 @@
+"""The ssh module: closes idle SSH connections and shells."""
+
 import argparse
 
 from nilrt_snac import logger
@@ -8,7 +10,10 @@ __all__ = ["SshConfig"]
 
 
 class SshConfig(BaseConfig):
+    """Sets timeouts for unresponsive SSH clients and idle shells."""
+
     def __init__(self):
+        """Create the ssh module."""
         super().__init__("ssh")
         self.ssh_config_path = "/etc/ssh/sshd_config"
         self.tmout_config_path = "/etc/profile.d/tmout.sh"
@@ -17,6 +22,7 @@ class SshConfig(BaseConfig):
         self.tmout = "TMOUT=600"
 
     def configure(self, args: argparse.Namespace) -> None:
+        """Set the sshd client alive settings, and TMOUT for shells."""
         sshd_config_file = ConfigFile(self.ssh_config_path)
         tmout_config_file = ConfigFile(self.tmout_config_path)
         dry_run: bool = args.dry_run
@@ -42,6 +48,7 @@ class SshConfig(BaseConfig):
         tmout_config_file.save(dry_run)
 
     def verify(self, args: argparse.Namespace) -> bool:
+        """Check the sshd client alive settings, and TMOUT for shells."""
         print("Verifying ssh configuration...")
         sshd_config_file = ConfigFile("/etc/ssh/sshd_config")
         tmout_config_file = ConfigFile("/etc/profile.d/tmout.sh")

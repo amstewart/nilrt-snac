@@ -1,3 +1,5 @@
+"""The usbguard module: verifies USBGuard, if the user installed it."""
+
 import argparse
 import pathlib
 
@@ -14,6 +16,7 @@ class USBGuardConfig(BaseConfig):
     """USBGuard configuration handler."""
 
     def __init__(self):
+        """Create the usbguard module."""
         super().__init__("usbguard")
         self.config_file_path = "/etc/usbguard/usbguard-daemon.conf"
         self.package_name = "usbguard"

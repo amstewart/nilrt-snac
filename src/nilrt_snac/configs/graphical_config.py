@@ -1,3 +1,5 @@
+"""The graphical module: removes the graphical UI."""
+
 from argparse import Namespace
 
 from nilrt_snac import logger
@@ -12,9 +14,11 @@ class GraphicalConfig(BaseConfig):
     """Deconfigure X11, the embedded UI and other components only the graphical UI uses."""
 
     def __init__(self):
+        """Create the graphical module."""
         super().__init__("graphical")
 
     def configure(self, args: Namespace) -> None:
+        """Disable the embedded UI, and remove the X11 and NI graphical packages."""
         print("Deconfiguring the graphical UI...")
         if not args.dry_run:
             logger.debug("Disabling the embedded UI...")
@@ -29,6 +33,7 @@ class GraphicalConfig(BaseConfig):
         opkg.remove("packagegroup-core-x11", autoremove=True)
 
     def verify(self, args: Namespace) -> bool:
+        """Check that no graphical package is installed."""
         print("Verifying Graphical configuration...")
         valid = True
         for check_package in [

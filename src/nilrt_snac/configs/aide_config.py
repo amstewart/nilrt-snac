@@ -1,3 +1,5 @@
+"""The aide module: installs AIDE, and rebuilds its baseline after the other modules."""
+
 import argparse
 import hashlib
 import os
@@ -24,6 +26,7 @@ class AIDEConfig(BaseConfig):
     """AIDE (Advanced Intrusion Detection Environment) configuration handler."""
 
     def __init__(self):
+        """Create the aide module."""
         super().__init__("aide")
         self._opkg_helper = opkg_helper
         self.package_name = "aide"
@@ -37,6 +40,7 @@ class AIDEConfig(BaseConfig):
         self.init_script_path = pathlib.Path("/etc/init.d/aide-init")
 
     def configure(self, args: argparse.Namespace) -> None:
+        """Install AIDE, and rebuild its baseline so that it includes the other changes."""
         print("Configuring AIDE...")
         self._opkg_helper.install(self.package_name)
         if not args.dry_run:
@@ -65,6 +69,7 @@ class AIDEConfig(BaseConfig):
             )
 
     def verify(self, args: argparse.Namespace) -> bool:
+        """Check that AIDE is installed, scheduled to run, and has a valid baseline."""
         print("Verifying AIDE configuration...")
         if not self._opkg_helper.is_installed(self.package_name):
             logger.error(f"MISSING: {self.package_name} not installed")

@@ -1,3 +1,5 @@
+"""The ntp module: makes NTP use the US military pool rather than the NI servers."""
+
 import argparse
 import re
 
@@ -13,11 +15,15 @@ NI_NTP_SERVER_RE = re.escape("natinst.pool.ntp.org")
 
 
 class NTPConfig(BaseConfig):
+    """Configures ntpd to use 0.us.pool.ntp.mil rather than the NI servers."""
+
     def __init__(self):
+        """Create the ntp module."""
         super().__init__("ntp")
         self._opkg_helper = opkg_helper
 
     def configure(self, args: argparse.Namespace) -> None:
+        """Install ntp, replace the NI servers with 0.us.pool.ntp.mil, and restart ntpd."""
         print("Configuring NTP...")
         config_file = ConfigFile("/etc/ntp.conf")
         dry_run: bool = args.dry_run
@@ -36,6 +42,7 @@ class NTPConfig(BaseConfig):
             run_with_logging("/etc/init.d/ntpd", "restart", check=False)
 
     def verify(self, args: argparse.Namespace) -> bool:
+        """Check that ntp is installed and uses 0.us.pool.ntp.mil, not the NI servers."""
         print("Verifying NTP configuration...")
         config_file = ConfigFile("/etc/ntp.conf")
         valid = True

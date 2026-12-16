@@ -1,3 +1,5 @@
+"""The clamav module: verifies ClamAV, if the user installed it."""
+
 import argparse
 import os
 import pathlib
@@ -14,6 +16,7 @@ class ClamAVConfig(BaseConfig):
     """ClamAV configuration handler."""
 
     def __init__(self):
+        """Create the clamav module."""
         super().__init__("clamav")
         self.clamd_config_path = "/etc/clamav/clamd.conf"
         self.freshclam_config_path = "/etc/clamav/freshclam.conf"
