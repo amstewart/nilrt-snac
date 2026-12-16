@@ -45,27 +45,29 @@ def check_target(policy: str, expected: str = "REJECT") -> bool:
     return False
 
 
-def check_service(Q: str, service: str, expected: str = "yes") -> bool:
+def check_service(scope: str, service: str, expected: str = "yes") -> bool:
     """Verifies firewall-cmd (--policy=POLICY/--zone=ZONE/etc.) --query-service=SERVICE
     matches what is expected.
     """
 
-    actual: str = subprocess.getoutput(f"firewall-cmd --permanent {Q} --query-service={service}")
+    actual: str = subprocess.getoutput(
+        f"firewall-cmd --permanent {scope} --query-service={service}"
+    )
     if expected == actual:
         return True
-    logger.error(f"ERROR: {Q} service {service}: expected {expected}, observed {actual}")
+    logger.error(f"ERROR: {scope} service {service}: expected {expected}, observed {actual}")
     return False
 
 
-def check_service_info(service: str, Q: str, expected: str) -> bool:
+def check_service_info(service: str, query: str, expected: str) -> bool:
     """Verifies firewall-cmd --service=SERVICE (--get-ports/--get-description/etc.)
     matches what is expected.
     """
 
-    actual: str = subprocess.getoutput(f"firewall-cmd --permanent --service={service} {Q}")
+    actual: str = subprocess.getoutput(f"firewall-cmd --permanent --service={service} {query}")
     if expected == actual:
         return True
-    logger.error(f"ERROR: service {service} {Q}: expected {expected}, observed {actual}")
+    logger.error(f"ERROR: service {service} {query}: expected {expected}, observed {actual}")
     return False
 
 
