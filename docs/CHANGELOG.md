@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * ``nilrt-snac verify`` no longer crashes with a traceback when firewalld is installed but not running. It now reports the failed ``firewall-cmd --check-config`` as a verification error. (#97)
 * The ``Exit code:`` footer of ``/var/log/nilrt-snac`` logs now records the command's real exit code, instead of always ``0``. (#98)
 * With ``-v``, the ``nilrt-snac`` version and arguments are now written to the ``/var/log/nilrt-snac`` log, not only to the console. (#98)
+* Run as a normal user, ``nilrt-snac configure`` and ``nilrt-snac verify --log`` no longer crash with a traceback because they can't create ``/var/log/nilrt-snac``. They now report that they must run as root, with exit code 128. (#111)
+* ``nilrt-snac --dry-run configure`` no longer runs ``opkg update`` or writes a log to ``/var/log/nilrt-snac``. ``nilrt-snac --dry-run verify --log`` writes no log either, and warns that ``--log`` is ignored. (#111)
+* The reboot notice at the end of ``nilrt-snac configure`` no longer says to log in as ``root`` with no password. ``configure`` doesn't change the root password. (#111)
 
 
 ## [3.2.0] - 2026-09-24
