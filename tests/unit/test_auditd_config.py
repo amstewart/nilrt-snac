@@ -2,6 +2,7 @@
 
 import argparse
 import grp
+import logging
 import os
 import pathlib
 import pwd
@@ -157,3 +158,29 @@ def test_configure_prompts_for_missing_action_mail_acct(auditd):
         _configure(auditd, yes=False)
     prompt.assert_called_once()
     assert _alert_recipient_set_to(auditd, "admin@example.com")
+
+
+@pytest.mark.parametrize("missing", ["adm", "sudo"])
+def test_configure_creates_missing_group(auditd, cmd, groups, missing):
+    del groups[missing]
+
+    def run(*args: str) -> None:
+        if args[0] == "groupadd":
+            groups[args[1]] = os.getgid()
+
+    cmd.side_effect = run
+    _configure(auditd)
+    cmd.assert_any_call("groupadd", missing)
+
+
+@pytest.mark.parametrize("missing", ["adm", "sudo"])
+def test_configure_dry_run_does_not_create_missing_group(auditd, cmd, groups, caplog, missing):
+    caplog.set_level(logging.INFO)
+    del groups[missing]
+    auditd_conf = auditd.audit_config_path.read_text()
+    _configure(auditd, audit_email="admin@example.com", dry_run=True)
+    cmd.assert_not_called()
+    assert f"Would create group {missing}" in caplog.text
+    assert auditd.audit_config_path.read_text() == auditd_conf
+    assert not auditd.audit_email_rule_path.exists()
+    assert not auditd.audit_email_conf_path.exists()

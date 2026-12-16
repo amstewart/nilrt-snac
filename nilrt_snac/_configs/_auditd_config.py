@@ -13,12 +13,15 @@ from nilrt_snac._configs._config_file import EqualsDelimitedConfigFile, _ConfigF
 from nilrt_snac.opkg import opkg_helper
 
 
-def ensure_groups_exist(groups: List[str]) -> None:
+def ensure_groups_exist(groups: List[str], dry_run: bool) -> None:
     "Ensures the specified groups exist on the system."
     for group in groups:
         try:
             grp.getgrnam(group)
         except KeyError:
+            if dry_run:
+                logger.info(f"dry-run: Would create group {group}.")
+                continue
             _cmd("groupadd", group)
             logger.info(f"Group {group} created.")
 
@@ -95,7 +98,7 @@ class _AuditdConfig(_BaseConfig):
 
         # Ensure proper groups exist
         groups_required = ["adm", "sudo"]
-        ensure_groups_exist(groups_required)
+        ensure_groups_exist(groups_required, dry_run)
 
         # Keep a valid address from --audit-email or auditd.conf. Otherwise, prompt for one, or
         # use a local default if -y skips the prompt.
@@ -150,12 +153,15 @@ class _AuditdConfig(_BaseConfig):
                 ).format(audit_rule_script_path=str(self.audit_email_rule_path))
 
                 audit_email_conf_file.add(audit_email_config)
-                audit_email_conf_file.chown("root", "sudo")
+                # Under dry run, the sudo group may not exist yet, and save() ignores the owner.
+                if not dry_run:
+                    audit_email_conf_file.chown("root", "sudo")
                 audit_email_conf_file.chmod(0o600)
                 audit_email_conf_file.save(dry_run)
 
         # Set the appropriate permissions to allow only root and the 'sudo' group to read/write
-        auditd_config_file.chown("root", "sudo")
+        if not dry_run:
+            auditd_config_file.chown("root", "sudo")
         auditd_config_file.chmod(0o660)
         auditd_config_file.save(dry_run)
 
