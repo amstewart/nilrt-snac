@@ -30,3 +30,22 @@ Keep a leading underscore only on something that other code must not modify or b
 
 Don't name a module after a standard library module: `logging.py` would shadow the standard one whenever the package directory is on `sys.path`.
 That is why the logging helpers are in `log.py`.
+
+
+## Formatting and linting
+
+The code follows NI's [Python styleguide](https://github.com/ni/python-styleguide), which runs flake8 (with docstring, import order and naming plugins), black and isort.
+[pyproject.toml](../../pyproject.toml) pins it to one commit, in the `lint` dependency group.
+
+* Install it with `pip install --group lint`, which needs pip 25.1 or later; see [CONTRIBUTING.md](../../CONTRIBUTING.md).
+  Use Python 3.12 or later: some of the tests use syntax that older versions can't parse.
+* `make lint` checks every Python file in `src/` and `tests/`, and CI runs it on every pull request.
+  `make format` reformats the files that have findings, with black and isort; fix the rest by hand.
+  Pass `NPS=<path>` to use a styleguide that isn't on `PATH`.
+* Indent with 4 spaces, never tabs, and keep lines to 100 columns.
+  [.editorconfig](../../.editorconfig) sets this up for editors.
+* Give every module a docstring, and every public class, function and method one in the Google style.
+  In `test_*.py` files, the module and its test functions don't need one.
+* Fix the code rather than silence a finding.
+  Add a `# noqa: <code>` only where the rule is wrong for that line, with a comment that says why.
+* To move to a newer styleguide, change the pinned commit and fix its new findings in the same pull request.
