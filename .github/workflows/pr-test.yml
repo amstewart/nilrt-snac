@@ -48,10 +48,10 @@ jobs:
         run: |
           make uninstall
           tree -ap "${DESTDIR}"
-          
+
           leftover_files=false
           find "${DESTDIR}" -type f >./leftover_files
-          
+
           while read file; do
             echo "ERROR: leftover file: ${file}"
             leftover_files=true

@@ -15,7 +15,7 @@ commits=$(git rev-list --reverse $REMOTE/$BASE_BRANCH..HEAD)
 # Check each commit for Signed-off-by trailer
 test_signed_off_ok=true
 for commit in $commits; do
-	
+
 	signoffs=$(git show --format="%(trailers:key=Signed-off-by,valueonly=true)" -s $commit)
 	#echo -e "\tsignoffs=${signoffs}"
 	author=$(git show --format='%aN <%aE>' -s $commit)
