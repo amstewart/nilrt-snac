@@ -109,6 +109,20 @@ For a real target, give its SSH destination instead, e.g. `root@10.0.0.2`.
 Run `tests/system/configure-verify.sh -h` for all the options.
 
 
+## Linting
+
+The Python code follows NI's [Python styleguide](https://github.com/ni/python-styleguide), which CI checks on every pull request.
+Install the pinned version into the virtual environment, which needs Python 3.12 or later and pip 25.1 or later, and run `make lint`:
+
+```bash
+pip install --group lint
+make lint
+```
+
+`make format` fixes the formatting of the files that have findings.
+See [dev/conventions/python.md](dev/conventions/python.md#formatting-and-linting) for the rules.
+
+
 ## Upstreaming Changes
 
 nilrt-snac follows a pull-request model for development.  If you wish to contribute, you will need to create a GitHub account, fork this project, push a branch with your changes to your project, and then submit a pull request.
