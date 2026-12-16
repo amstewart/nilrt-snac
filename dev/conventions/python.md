@@ -21,12 +21,13 @@ Each module declares the names it offers to the rest of the package in `__all__`
 ## Leading underscores
 
 A leading underscore doesn't mark a name as private API; `__all__` does.
-Name modules, and module-level classes, functions and constants, without one.
+Name modules, module-level classes, functions and constants, and methods without one.
 
-Keep a leading underscore only on something that other code must not modify or bypass:
+Keep a leading underscore only on something that other code must not modify or call:
 
 * internal state, such as `self._opkg_helper` or a cache;
-* methods internal to their class, such as `AIDEConfig._baseline_is_valid()`, since `__all__` can't declare a class's members.
+* methods that are internal logic or partial helpers of their class, such as `AIDEConfig._baseline_is_valid()`, one of the checks that `verify()` makes, or `OpkgHelper._run()`, which bypasses dry run and the list of installed packages.
+  Other modules must not call them; tests may.
 
 Don't name a module after a standard library module: `logging.py` would shadow the standard one whenever the package directory is on `sys.path`.
 That is why the logging helpers are in `log.py`.
