@@ -39,6 +39,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * ``nilrt-snac verify`` now checks that files are owned by ``root`` by looking up the owner's user name. Previously it looked the UID up as a group ID, and crashed with a ``KeyError`` when a file was owned by a UID that no group has. (#111)
 
 
+### Security
+
+* ``nilrt-snac configure`` doesn't write the contents of ``/etc/audit/audit_email_alert.pl``, which can contain the SMTP password, to the console or to the ``/var/log/nilrt-snac`` log, even with ``-v``. (#111)
+
+
 ## [3.2.0] - 2026-09-24
 
 Release corresponding to the LV 2026Q4 / NILRT 11.7 release.
