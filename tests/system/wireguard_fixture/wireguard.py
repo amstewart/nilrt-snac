@@ -1,4 +1,7 @@
-"""This module abstracts administration of wireguard configurations across Windows and NILRT, and transparently handles remote administration through SSH."""
+"""Administer WireGuard configurations on Windows and NILRT.
+
+Commands run on the local machine, or transparently on a remote one through SSH.
+"""
 
 import os
 import platform
@@ -13,10 +16,13 @@ from time import sleep
 
 import fabric
 
-from . import logger
+# Relative imports let the fixture run as a package under any name, such as
+# wireguard_fixture or tests.system.wireguard_fixture.
+from . import logger  # noqa: I252
 
 
 class WireguardQuickConfig:
+    """A wg-quick configuration: an interface and its peers."""
 
     Peer = namedtuple("Peer", ["public_key", "allowed_ips"])
 
@@ -31,15 +37,29 @@ class WireguardQuickConfig:
         listen_port: int = None,
         private_key: str = None,
     ):
+        """Create the configuration, without peers.
+
+        Args:
+            addresses: The addresses of the interface.
+            listen_port: The port that the interface listens on, or None to pick one.
+            private_key: The private key of the interface.
+        """
         self.addresses = addresses
         self.peers = []
         self.private_key = private_key
         self.listen_port = listen_port
 
     def add_peer(self, public_key: str, *allowed_ips):
+        """Add a peer.
+
+        Args:
+            public_key: The public key of the peer.
+            *allowed_ips: The AllowedIPs of the peer.
+        """
         self.peers.append(WireguardQuickConfig.Peer(public_key, allowed_ips))
 
     def __str__(self):
+        """Return the configuration in the wg-quick file format."""
         lines = ["[Interface]"]
         for address in self.addresses:
             lines.append(f"Address = {str(address)}")
@@ -55,6 +75,7 @@ class WireguardQuickConfig:
 
 
 class WireguardClient:
+    """Administers WireGuard on the local machine, or on a remote one through SSH."""
 
     config_directory: PurePath
     connection: fabric.Connection = None
@@ -64,6 +85,11 @@ class WireguardClient:
         self,
         connection: fabric.Connection = None,
     ):
+        """Create the client, open its connection, and guess its platform.
+
+        Args:
+            connection: An SSH connection to the remote machine, or None for the local machine.
+        """
         self.connection = connection
         if self.connection:
             self.connection.open()
@@ -76,6 +102,14 @@ class WireguardClient:
         tunnel_name: str,
         address: IPv4Address,
     ):
+        """Assign an address to a tunnel interface, replacing it if it is already assigned.
+
+        Only Linux is supported.
+
+        Args:
+            tunnel_name: The tunnel interface.
+            address: The address to assign.
+        """
         if self.platform == "linux":
             self._run(f"ip address del {str(address)} dev {tunnel_name}")
             proc = self._run(f"ip address add {str(address)} dev {tunnel_name}")
@@ -92,6 +126,16 @@ class WireguardClient:
         persistent_keepalive_s: int = None,
         preshared_key: os.PathLike = None,
     ):
+        """Add a peer to a tunnel interface.
+
+        Args:
+            tunnel_name: The tunnel interface.
+            peer_pubkey: The public key of the peer.
+            allowed_ips: The AllowedIPs of the peer.
+            endpoint: The host:port of the peer, if it has a fixed one.
+            persistent_keepalive_s: The keepalive interval in seconds, if any.
+            preshared_key: A file that holds a preshared key, if any.
+        """
         set_args = [peer_pubkey]
         if len(allowed_ips) > 0:
             set_args += ["allowed-ips", ",".join([str(ip) for ip in allowed_ips])]
@@ -116,7 +160,8 @@ class WireguardClient:
 
         This method asynchronously waits for the interface to come online before returning.
 
-        Raises: `TimeoutError` when the interface fails to come oneline before `timeout_s` is reached.
+        Raises:
+            TimeoutError: If the interface doesn't come online within timeout_s.
         """
         if private_key is None:
             private_key = self.genkey()
@@ -221,7 +266,7 @@ class WireguardClient:
 
     def remove_peer(self, tunnel_name: str, public_key: str):
         """Remove a peer from the tunnel by pubkey."""
-        proc = self._run(f"wg set {tunnel_name} peer {public_key} remove")
+        self._run(f"wg set {tunnel_name} peer {public_key} remove")
         if public_key in self.get_peers(tunnel_name):
             raise RuntimeError(f"Failed to remove peer {public_key} from {tunnel_name}.")
 
@@ -316,11 +361,13 @@ class WireguardClient:
     ) -> bool:
         """Asynchronously wait for a wireguard tunnel interface to come online or offline.
 
-        This method uses the 'wg show' command on the backend. If the interface is present, it is "online". If it is missing, it is "offline".
+        This method uses the 'wg show' command on the backend. If the interface is present, it is
+        "online". If it is missing, it is "offline".
 
         Args:
             tunnel_name: str. The tunnel interface name to wait on.
-            online: bool. If True, wait until the interface comes online. If False, wait until it goes offline.
+            online: bool. If True, wait until the interface comes online. If False, wait until it
+                goes offline.
             timeout_s: int. The number of seconds to wait, before timing out.
 
         Raises: TimeoutError when the interface does not reach the desired state before timeout_s.
@@ -344,5 +391,5 @@ class WireguardClient:
             check_latest = datetime.now()
             sleep(1)
 
-        if found_correct == False:
+        if not found_correct:
             raise TimeoutError("Timeout exceeded waiting for interface.")

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
+"""Generate an IPv6 Unique Local Address (RFC 4193) for a network interface."""
+
 import argparse
 import hashlib
 import ipaddress
 import math
-import sys
 import time
 
 parser = argparse.ArgumentParser(description="Generate a IPv6 Unique Local Address.")
@@ -53,7 +54,6 @@ def unique_local_ipv6(
     minimize the use of SHA-1 in new code. The digest function may be overridden
     with the dgst parameter.
     """
-
     m = hashlib.new(dgst)
 
     if ts is None:

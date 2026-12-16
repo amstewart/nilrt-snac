@@ -1,4 +1,7 @@
-"""Setup or teardown a wireguard tunnel connection between a windows host and a NILRT+SNAC client's wglv0 interface."""
+"""Set up or tear down a WireGuard test tunnel.
+
+The tunnel connects a Windows host to the wglv0 interface of a NILRT+SNAC client.
+"""
 
 import argparse
 import ctypes
@@ -10,8 +13,10 @@ from ipaddress import IPv4Interface, IPv4Network
 
 from fabric import Connection
 
-from . import logger
-from .wireguard import WireguardClient
+# Relative imports let the fixture run as a package under any name, such as
+# wireguard_fixture or tests.system.wireguard_fixture.
+from . import logger  # noqa: I252
+from .wireguard import WireguardClient  # noqa: I252
 
 LOG_FMT = "%(asctime)s:%(levelname)s:%(name)s:%(filename)s(%(lineno)s): %(message)s"
 TUNNEL_NAME = "nilrt-snac-test"
@@ -37,13 +42,12 @@ def check_administrator(force: bool = False) -> bool:
         else:
             logger.error("Script must be run with 'Administrator' privileges.")
             return False
-    except:
+    except Exception:  # ctypes.windll exists only on Windows.
         return False
 
 
 def check_host_os(force: bool = False) -> bool:
     """Check that this script is being run on a Windows OS."""
-
     if platform.system().lower() == "windows":
         return True
     elif force:
@@ -118,6 +122,14 @@ def _cmd_teardown(
 
 
 def main(argv: list[str]) -> int:
+    """Set up or tear down the test tunnel, as the command line says.
+
+    Args:
+        argv: The command line arguments, without the program name.
+
+    Returns:
+        The exit code, one of EX.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(title="Commands", dest="_cmd")
     common_actions = [  # actions common to all subcommands
