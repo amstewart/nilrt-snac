@@ -28,7 +28,7 @@ variables:
 # Temporarily disabled while backend test infrastructure is repaired.
 pr: none
 
-pool: 
+pool:
   name: Drivers-NIBuildFarm-RFMIBUILD
   demands:
   - agent.os -equals Windows_NT
@@ -55,8 +55,8 @@ jobs:
 
     - powershell: |
         echo "Hello, world!"
-        echo "Build number: $(Build.BuildNumber)" 
-        echo "Build ID: $(Build.BuildID)" 
+        echo "Build number: $(Build.BuildNumber)"
+        echo "Build ID: $(Build.BuildID)"
         echo "Build Reason: $(Build.Reason)"
         echo "Build Sources Directory: $(Build.SourcesDirectory)"
         echo "Build SourceBranch: $(BRANCH_NAME)"
