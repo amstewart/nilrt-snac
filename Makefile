@@ -33,7 +33,7 @@ export SHELL ?= /bin/sh
 # FILES #
 
 PYNILRT_SNAC_FILES = \
-	$(shell find nilrt_snac -name \*.py -or -name \*.txt)
+	$(shell find src/nilrt_snac -name \*.py -or -name \*.txt)
 
 TEST_FILES = \
 	$(shell find tests/integration -name \*.py -or -name \*.ini)
@@ -136,7 +136,7 @@ install : all mkinstalldirs $(DIST_FILES)
 
 	# install python library
 	for pyfile in $(PYNILRT_SNAC_FILES); do \
-		install -D "$${pyfile}" "$(DESTDIR)$(libdir)/$(PACKAGE)/$${pyfile}"; \
+		install -D "$${pyfile}" "$(DESTDIR)$(libdir)/$(PACKAGE)/$${pyfile#src/}"; \
 	done
 
 	# integration and system tests

@@ -25,17 +25,17 @@ Read these before making non-trivial changes:
 
 ## Layout
 
-* [nilrt_snac/\_\_main\_\_.py](nilrt_snac/__main__.py): CLI (argparse), `configure` and `verify` loops, and the `/etc/snac/snac.conf` module switches.
-* [nilrt_snac/\_configs/](nilrt_snac/_configs/): one module per hardened subsystem (`_ssh_config.py`, `_firewall_config.py`, ...).
-  [`CONFIGS`](nilrt_snac/_configs/__init__.py) lists them in the order they run.
-* [nilrt_snac/\_configs/\_config_file.py](nilrt_snac/_configs/_config_file.py): `_ConfigFile` and `EqualsDelimitedConfigFile`, the read/modify/save helpers every module uses.
-* [nilrt_snac/opkg.py](nilrt_snac/opkg.py): the `opkg_helper` singleton.
+* [src/nilrt_snac/\_\_main\_\_.py](src/nilrt_snac/__main__.py): CLI (argparse), `configure` and `verify` loops, and the `/etc/snac/snac.conf` module switches.
+* [src/nilrt_snac/\_configs/](src/nilrt_snac/_configs/): one module per hardened subsystem (`_ssh_config.py`, `_firewall_config.py`, ...).
+  [`CONFIGS`](src/nilrt_snac/_configs/__init__.py) lists them in the order they run.
+* [src/nilrt_snac/\_configs/\_config_file.py](src/nilrt_snac/_configs/_config_file.py): `_ConfigFile` and `EqualsDelimitedConfigFile`, the read/modify/save helpers every module uses.
+* [src/nilrt_snac/opkg.py](src/nilrt_snac/opkg.py): the `opkg_helper` singleton.
   It runs `opkg list-installed` at import time on NILRT; elsewhere it only warns and starts with an empty package list.
-* [nilrt_snac/\_logging.py](nilrt_snac/_logging.py): `run_with_logging()` and `logging_context()`, which tee stdout and stderr to `/var/log/nilrt-snac/`.
-* [nilrt_snac/\_pre_reqs.py](nilrt_snac/_pre_reqs.py): root, runmode and supported-OS checks.
+* [src/nilrt_snac/\_logging.py](src/nilrt_snac/_logging.py): `run_with_logging()` and `logging_context()`, which tee stdout and stderr to `/var/log/nilrt-snac/`.
+* [src/nilrt_snac/\_pre_reqs.py](src/nilrt_snac/_pre_reqs.py): root, runmode and supported-OS checks.
   The supported NILRT versions are `MIN_OS_VERSION` and `MAX_OS_VERSION`; `--force` overrides only the OS check.
-* [nilrt_snac/\_\_init\_\_.py](nilrt_snac/__init__.py): `__version__`, `SNACError`, and the `Errors` exit codes.
-* [src/](src/): installed non-Python files: the [nilrt-snac.sh](src/nilrt-snac.sh) bash wrapper (installed as `nilrt-snac`), the `snac.conf` example, WireGuard and firewalld files, and the `nilrt-snac-conflicts` meta-IPK.
+* [src/nilrt_snac/\_\_init\_\_.py](src/nilrt_snac/__init__.py): `__version__`, `SNACError`, and the `Errors` exit codes.
+* [src/](src/): the Python package, and the installed non-Python files: the [nilrt-snac.sh](src/nilrt-snac.sh) bash wrapper (installed as `nilrt-snac`), the `snac.conf` example, WireGuard and firewalld files, and the `nilrt-snac-conflicts` meta-IPK.
 * [tests/unit/](tests/unit/): pytest suite of pure Python logic, run from the source tree on any system by `make check` and by CI.
 * [tests/integration/](tests/integration/): pytest suite, installed alongside the package so it can run on a target.
 * [tests/system/](tests/system/): manual harnesses (a firewalld network-namespace test, a Windows-host WireGuard fixture). Not run by CI.
@@ -45,8 +45,8 @@ Read these before making non-trivial changes:
 
 ## Writing a config module
 
-Each module subclasses [`_BaseConfig`](nilrt_snac/_configs/_base_config.py), calls `super().__init__("<name>")`, and implements `configure(args)` and `verify(args) -> bool`.
-Follow [_sudo_config.py](nilrt_snac/_configs/_sudo_config.py) or [_ntp_config.py](nilrt_snac/_configs/_ntp_config.py) as small examples.
+Each module subclasses [`_BaseConfig`](src/nilrt_snac/_configs/_base_config.py), calls `super().__init__("<name>")`, and implements `configure(args)` and `verify(args) -> bool`.
+Follow [_sudo_config.py](src/nilrt_snac/_configs/_sudo_config.py) or [_ntp_config.py](src/nilrt_snac/_configs/_ntp_config.py) as small examples.
 
 * **Name**: the name is the key users set in the `[modules]` section of `/etc/snac/snac.conf`; unknown keys are rejected.
   For a new module, add it to `CONFIGS` and add a commented line to [src/snac.conf](src/snac.conf).
@@ -59,7 +59,7 @@ Follow [_sudo_config.py](nilrt_snac/_configs/_sudo_config.py) or [_ntp_config.py
   Don't let an exception escape `verify`; turn it into a logged failure (see #97).
 * **Output**: start with `print("Configuring <thing>...")` or `print("Verifying <thing> configuration...")`; use `logger.debug()` for detail.
 * **Commands**: run state-changing commands with `run_with_logging()` so their output reaches the audit log.
-  Never pass secrets through it (it echoes output to the console and the log); see how [_wireguard_config.py](nilrt_snac/_configs/_wireguard_config.py) generates keys with `subprocess.run()`.
+  Never pass secrets through it (it echoes output to the console and the log); see how [_wireguard_config.py](src/nilrt_snac/_configs/_wireguard_config.py) generates keys with `subprocess.run()`.
 * **Files SNAC creates** start with a `# NILRT SNAC configuration <file>. Do not hand-edit.` comment.
 * **Errors**: raise `SNACError(message, Errors.<CODE>)` for user-facing failures; `main()` logs them and exits with the code.
 * **Optional packages**: modules for packages the user installs themselves (ClamAV, USBGuard) only print a notice in `configure`, and pass `verify` when the package is missing.
@@ -67,9 +67,9 @@ Follow [_sudo_config.py](nilrt_snac/_configs/_sudo_config.py) or [_ntp_config.py
 
 ## Constraints
 
-* The target provides only `bash` and `python3`. Use only the standard library in `nilrt_snac/`; ask before adding any dependency.
+* The target provides only `bash` and `python3`. Use only the standard library in `src/nilrt_snac/`; ask before adding any dependency.
 * There is no `setup.py` or `pyproject.toml`. The [Makefile](Makefile) installs files directly:
-  * New `.py` files under `nilrt_snac/` are picked up automatically.
+  * New `.py` files under `src/nilrt_snac/` are picked up automatically.
   * New `.py` and `.ini` files under `tests/unit/` are added to `make dist` automatically.
   * New `.py` and `.ini` files under `tests/integration/` are added to `make dist` and `make install` automatically.
     Other file types there need a Makefile change.
