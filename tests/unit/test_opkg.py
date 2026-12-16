@@ -13,8 +13,9 @@ def test_update_honors_dry_run(caplog, dry_run):
     helper = opkg.opkg_helper
     caplog.set_level(logging.INFO, logger="nilrt_snac")
 
-    with patch.object(helper, "_dry_run", dry_run, create=True), \
-            patch.object(opkg.subprocess, "run") as run:
+    with patch.object(helper, "_dry_run", dry_run, create=True), patch.object(
+        opkg.subprocess, "run"
+    ) as run:
         run.return_value.returncode = 0
         run.return_value.stdout = b""
         helper.update()

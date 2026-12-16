@@ -4,21 +4,19 @@ These tests verify that configure and verify commands properly generate
 logs with correct permissions, content, and behavior.
 """
 
+import grp
+import logging
 import os
 import re
-import grp
 import stat
-import logging
 from pathlib import Path
 from subprocess import CompletedProcess
 
 import pytest
 
-from nilrt_snac import Errors, log
-from nilrt_snac import __main__ as snac_main
+from nilrt_snac import __main__ as snac_main, Errors, log
 
 from .fixtures import nilrt_snac_cli
-
 
 LOG_DIR = Path("/var/log/nilrt-snac")
 LOG_PERMISSIONS = 0o640
@@ -40,16 +38,14 @@ def _get_latest_log_file(command: str) -> Path:
             f"Log directory does not exist: {LOG_DIR}. "
             f"The command may not have run or logging was disabled."
         )
-    
+
     log_files = list(LOG_DIR.glob(f"{command}-*.log"))
     if not log_files:
         # Provide helpful diagnostic information
         hint = ""
         if command == "verify":
             hint = " (Note: 'verify' requires --log flag to enable logging)"
-        pytest.fail(
-            f"No log files found for command: {command} in {LOG_DIR}.{hint}"
-        )
+        pytest.fail(f"No log files found for command: {command} in {LOG_DIR}.{hint}")
     return max(log_files, key=lambda p: p.stat().st_mtime)
 
 
@@ -220,7 +216,9 @@ def test_configure_dry_run_writes_no_log(nilrt_snac_cli):
     assert "Log saved to:" not in proc.stdout, "configure --dry-run printed a log location"
 
     final_logs = set(LOG_DIR.glob("configure-*.log")) if LOG_DIR.exists() else set()
-    assert final_logs == initial_logs, f"configure --dry-run wrote logs: {final_logs - initial_logs}"
+    assert (
+        final_logs == initial_logs
+    ), f"configure --dry-run wrote logs: {final_logs - initial_logs}"
 
 
 @pytest.mark.skipif(os.geteuid() != 0, reason="This test requires root privileges")

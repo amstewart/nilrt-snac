@@ -1,4 +1,5 @@
 """Tests for the nilrt-snac version lookup."""
+
 import importlib.metadata
 from unittest.mock import patch
 

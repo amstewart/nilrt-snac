@@ -29,9 +29,7 @@ def test_install_logs_requested_operation(caplog, dry_run, force_reinstall):
             command = ["opkg", "install"]
             if force_reinstall:
                 command.append("--force-reinstall")
-            package_command.assert_called_once_with(
-                *command, "test-package", check=True
-            )
+            package_command.assert_called_once_with(*command, "test-package", check=True)
 
         helper.install("test-package", force_reinstall=force_reinstall)
         assert caplog.messages == ["Installing IPK: test-package"]

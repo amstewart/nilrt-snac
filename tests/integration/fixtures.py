@@ -1,10 +1,10 @@
-from pathlib import Path
 import subprocess as sp
+from pathlib import Path
 
 import pytest
 
 
-class NILRT_SNAC_CLI():
+class NILRT_SNAC_CLI:
 
     def __init__(self):
         self.bin_path = Path(__file__).resolve().parents[4] / "sbin" / "nilrt-snac"

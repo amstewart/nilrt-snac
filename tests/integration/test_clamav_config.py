@@ -33,10 +33,10 @@ class TestClamAVConfig:
             # Capture stdout to verify the skip message
             captured_output = io.StringIO()
             args = argparse.Namespace()
-            
+
             with redirect_stdout(captured_output):
                 result = config.verify(args)
-            
+
             # Verify it returns True for the right reason
             assert result is True
             output = captured_output.getvalue()

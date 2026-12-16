@@ -1,11 +1,10 @@
 """Tests for the supported OS and OS version check."""
+
 from unittest.mock import patch
 
 import pytest
 
-from nilrt_snac import Errors, SNACError
-from nilrt_snac import common
-from nilrt_snac import pre_reqs
+from nilrt_snac import common, Errors, pre_reqs, SNACError
 from nilrt_snac.__main__ import parse_args
 from nilrt_snac.pre_reqs import check_os_supported, verify_prereqs
 
@@ -21,9 +20,7 @@ def _nilrt_os_release(version_id: str) -> str:
 
 
 DEBIAN_OS_RELEASE = (
-    'PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"\n'
-    'VERSION_ID="12"\n'
-    "ID=debian\n"
+    'PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"\n' 'VERSION_ID="12"\n' "ID=debian\n"
 )
 
 
@@ -50,7 +47,7 @@ def test_read_os_release_strips_quotes(os_release):
 
 
 def test_read_os_release_keeps_unquoted_words(os_release):
-    os_release("VERSION_ID=12.0 rc1\nEMPTY=\nQUOTED_EMPTY=\"\"\n")
+    os_release('VERSION_ID=12.0 rc1\nEMPTY=\nQUOTED_EMPTY=""\n')
     fields = common.read_os_release()
     assert fields["VERSION_ID"] == "12.0 rc1"
     assert fields["EMPTY"] == ""
@@ -72,9 +69,22 @@ def test_supported_version_passes(os_release, version_id):
 @pytest.mark.parametrize(
     "version_id",
     [
-        "11.7", "11", "13", "13.0", "13.1", "12.0rc1", "",
+        "11.7",
+        "11",
+        "13",
+        "13.0",
+        "13.1",
+        "12.0rc1",
+        "",
         # Malformed versions, including ones that int() would accept.
-        "12.1_0", "12.1.-1", "12.0 rc1", "12.+1", "+12.0", "12.\u0661", "12..0", "12.0.",
+        "12.1_0",
+        "12.1.-1",
+        "12.0 rc1",
+        "12.+1",
+        "+12.0",
+        "12.\u0661",
+        "12..0",
+        "12.0.",
     ],
 )
 def test_unsupported_version_fails(os_release, version_id):

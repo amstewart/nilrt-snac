@@ -1,7 +1,8 @@
 """These tests validate that the nilrt-snac CLI workflows function as expected."""
+
+import re
 from importlib.metadata import version
 from subprocess import CompletedProcess
-import re
 
 from .fixtures import nilrt_snac_cli
 
@@ -40,7 +41,7 @@ def test_verify(nilrt_snac_cli):
 def test_version(nilrt_snac_cli):
     """The CLI --version argument prints version information and exits."""
     cli = nilrt_snac_cli
-    
+
     def check_version_output(proc: CompletedProcess):
         # --version should return code 0
         assert proc.returncode == 0

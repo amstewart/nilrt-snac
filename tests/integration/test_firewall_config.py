@@ -35,9 +35,7 @@ def test_configure_dry_run_logs_package_installs(caplog):
         config.configure(argparse.Namespace(dry_run=True))
 
         assert config._opkg_helper._installed_packages == packages
-        assert caplog.messages == [
-            f"Installing IPK: {package}" for package in packages
-        ]
+        assert caplog.messages == [f"Installing IPK: {package}" for package in packages]
         package_command.assert_not_called()
         offlinecmd.assert_not_called()
         cmd.assert_not_called()
@@ -66,9 +64,7 @@ def test_configure_allows_ni_orb_rpc_server():
             "run",
             side_effect=[
                 subprocess.TimeoutExpired(["firewall-cmd", "--state"], timeout=2),
-                subprocess.CompletedProcess(
-                    ["firewall-cmd", "--state"], 0, stdout="running"
-                ),
+                subprocess.CompletedProcess(["firewall-cmd", "--state"], 0, stdout="running"),
             ],
         ),
     ):
@@ -91,9 +87,7 @@ def test_configure_allows_ni_orb_rpc_server():
     assert (("/etc/init.d/firewalld", "start"), {"check": True}) in system_calls
 
     test_path = Path(__file__).resolve()
-    source_definition = (
-        test_path.parents[2] / "src/firewalld/services/ni-orb-rpc-server.xml"
-    )
+    source_definition = test_path.parents[2] / "src/firewalld/services/ni-orb-rpc-server.xml"
     if source_definition.is_file():
         service_definition = source_definition
     else:
@@ -164,8 +158,9 @@ def _configure_recording_order(apply_returncode=0):
 
     with (
         patch.object(config._opkg_helper, "install"),
-        patch.object(firewall_config, "offlinecmd",
-                     side_effect=lambda *a: events.append(("offline", a))),
+        patch.object(
+            firewall_config, "offlinecmd", side_effect=lambda *a: events.append(("offline", a))
+        ),
         patch.object(firewall_config, "cmd", side_effect=lambda *a: events.append(("cmd", a))),
         patch.object(firewall_config, "run_with_logging", side_effect=run_with_logging),
         patch.object(firewall_config, "firewalld_is_running", return_value=True),
@@ -177,12 +172,14 @@ def _configure_recording_order(apply_returncode=0):
 def test_configure_applies_dropins_after_reload():
     events = _configure_recording_order()
 
-    assert events.index(("offline", ("--reset-to-defaults",))) < events.index(("cmd", ("--reload",)))
+    assert events.index(("offline", ("--reset-to-defaults",))) < events.index(
+        ("cmd", ("--reload",))
+    )
     assert events.index(("cmd", ("--reload",))) < events.index(("run", ("ni-firewall-apply",)))
     offline_args = [arg for kind, args in events if kind == "offline" for arg in args]
-    assert not any(firewall_config.DROPINS_POLICY in arg for arg in offline_args), (
-        "SNAC must not modify the ni-dropins policy itself"
-    )
+    assert not any(
+        firewall_config.DROPINS_POLICY in arg for arg in offline_args
+    ), "SNAC must not modify the ni-dropins policy itself"
 
 
 @pytest.mark.parametrize("policy", ["public-out", "work-out"])
@@ -228,8 +225,13 @@ def test_declared_dropin_services_without_open_d(tmp_path):
     assert firewall_config.declared_dropin_services(tmp_path / "missing") == []
 
 
-def _policy_info_output(services="modbus opcua", ingress="public work", egress="HOST",
-                        target="CONTINUE", header="ni-dropins"):
+def _policy_info_output(
+    services="modbus opcua",
+    ingress="public work",
+    egress="HOST",
+    target="CONTINUE",
+    header="ni-dropins",
+):
     return (
         f"{header}\n  priority: 100\n  target: {target}\n  ingress-zones: {ingress}\n"
         f"  egress-zones: {egress}\n  services: {services}\n  ports: \n  rich rules: \n"
@@ -240,8 +242,9 @@ GOOD_PERMANENT = _policy_info_output()
 GOOD_RUNTIME = _policy_info_output(header="ni-dropins (active)")
 
 
-def _check_dropins_with(permanent=GOOD_PERMANENT, runtime=GOOD_RUNTIME, running=True,
-                        declared=("opcua", "modbus")):
+def _check_dropins_with(
+    permanent=GOOD_PERMANENT, runtime=GOOD_RUNTIME, running=True, declared=("opcua", "modbus")
+):
     """Runs check_dropins() against --info-policy output for each configuration;
     None means firewalld does not know the policy there.
     """
@@ -282,7 +285,9 @@ def test_check_dropins_fails_when_declared_service_missing_at_runtime(caplog):
 def test_check_dropins_fails_when_declared_service_missing_permanently(caplog):
     result, _ = _check_dropins_with(permanent=_policy_info_output(services="opcua"))
     assert not result
-    assert any("drop-in service modbus in policy ni-dropins (permanent)" in m for m in caplog.messages)
+    assert any(
+        "drop-in service modbus in policy ni-dropins (permanent)" in m for m in caplog.messages
+    )
 
 
 def test_check_dropins_fails_without_policy(caplog):
@@ -319,8 +324,9 @@ def test_check_dropins_fails_on_wrong_policy_wiring(view, wrong, caplog):
     assert any(f"({view})" in m for m in caplog.messages)
 
 
-def _check_core_services_with(permanent="dhcpv6-client ssh", runtime="dhcpv6-client ssh",
-                              running=True):
+def _check_core_services_with(
+    permanent="dhcpv6-client ssh", runtime="dhcpv6-client ssh", running=True
+):
     """Runs check_core_services_not_public(); an output of None makes that
     configuration's query fail.
     """
@@ -454,7 +460,9 @@ def test_check_http_egress_blocked_fails_when_port_80_allowed(view, ports, caplo
 
 @pytest.mark.parametrize("ports", ["80/udp", "8080/tcp", "81-100/tcp", "1-79/tcp", "443/tcp"])
 def test_check_http_egress_blocked_passes_when_ports_exclude_80_tcp(ports):
-    result, _ = _check_http_egress_with(permanent=("dns https", ports), runtime=("dns https", ports))
+    result, _ = _check_http_egress_with(
+        permanent=("dns https", ports), runtime=("dns https", ports)
+    )
     assert result
 
 

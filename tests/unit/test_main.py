@@ -6,8 +6,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from nilrt_snac import Errors, SNACError, log, pre_reqs
-from nilrt_snac import __main__ as snac_main
+from nilrt_snac import __main__ as snac_main, Errors, log, pre_reqs, SNACError
 from nilrt_snac.opkg import opkg_helper
 
 
@@ -121,9 +120,7 @@ def test_main_as_root_writes_log(monkeypatch, capsys, fake_config, log_dir, argv
     ids=["configure", "configure-no-log", "verify-log", "verify"],
 )
 @pytest.mark.parametrize("euid", [0, 500], ids=["root", "user"])
-def test_main_dry_run_writes_no_log(
-    monkeypatch, caplog, fake_config, log_dir, argv, notice, euid
-):
+def test_main_dry_run_writes_no_log(monkeypatch, caplog, fake_config, log_dir, argv, notice, euid):
     _set_euid(monkeypatch, euid)
     caplog.set_level(logging.INFO, logger="nilrt_snac")
 
