@@ -10,7 +10,6 @@ import os
 import re
 import stat
 from pathlib import Path
-from subprocess import CompletedProcess
 
 import pytest
 
@@ -149,7 +148,7 @@ def test_verify_creates_log(nilrt_snac_cli):
 def test_verify_log_permissions(nilrt_snac_cli):
     """Test that log files have correct permissions."""
     # Run verify command
-    proc = nilrt_snac_cli.run(["verify", "--log"])
+    nilrt_snac_cli.run(["verify", "--log"])
 
     # Get the log file
     log_path = _get_latest_log_file("verify")
@@ -162,7 +161,7 @@ def test_verify_log_permissions(nilrt_snac_cli):
 def test_verify_log_content(nilrt_snac_cli):
     """Test that log files contain expected content."""
     # Run verify command with verbose flag to get more output
-    proc = nilrt_snac_cli.run(["-v", "verify", "--log"])
+    nilrt_snac_cli.run(["-v", "verify", "--log"])
 
     # Get the log file
     log_path = _get_latest_log_file("verify")
@@ -223,7 +222,7 @@ def test_configure_dry_run_writes_no_log(nilrt_snac_cli):
 def test_log_directory_permissions(nilrt_snac_cli):
     """Test that log directory has correct permissions."""
     # Run a command to ensure directory exists
-    proc = nilrt_snac_cli.run(["verify", "--log"])
+    nilrt_snac_cli.run(["verify", "--log"])
 
     # Check directory exists
     assert LOG_DIR.exists(), f"Log directory does not exist: {LOG_DIR}"
@@ -250,7 +249,7 @@ def test_log_directory_permissions(nilrt_snac_cli):
 def test_log_captures_stderr(nilrt_snac_cli):
     """Test that log captures stderr output (warnings, errors)."""
     # Run verify command (it outputs warnings to stderr)
-    proc = nilrt_snac_cli.run(["verify", "--log"])
+    nilrt_snac_cli.run(["verify", "--log"])
 
     # Get the log file
     log_path = _get_latest_log_file("verify")
@@ -294,7 +293,7 @@ def test_multiple_logs_unique_filenames(nilrt_snac_cli):
 def test_log_captures_python_logger_output(nilrt_snac_cli):
     """Test that log captures Python logging module output (logger.info, logger.warning, etc)."""
     # Run verify command with verbose flag to trigger debug logging
-    proc = nilrt_snac_cli.run(["-v", "verify", "--log"])
+    nilrt_snac_cli.run(["-v", "verify", "--log"])
 
     # Get the log file
     log_path = _get_latest_log_file("verify")

@@ -3,9 +3,9 @@
 import argparse
 import logging
 import subprocess
-import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 import pytest
 
@@ -99,7 +99,7 @@ def test_configure_allows_ni_orb_rpc_server():
             ),
             Path("/usr/lib/firewalld/services/ni-orb-rpc-server.xml"),
         )
-    service = ET.parse(service_definition).getroot()
+    service = ElementTree.parse(service_definition).getroot()
     assert service.find("./port").attrib == {"protocol": "tcp", "port": "43973"}
 
 
@@ -245,7 +245,8 @@ GOOD_RUNTIME = _policy_info_output(header="ni-dropins (active)")
 def _check_dropins_with(
     permanent=GOOD_PERMANENT, runtime=GOOD_RUNTIME, running=True, declared=("opcua", "modbus")
 ):
-    """Runs check_dropins() against --info-policy output for each configuration;
+    """Runs check_dropins() against --info-policy output for each configuration.
+
     None means firewalld does not know the policy there.
     """
     commands = []
@@ -327,8 +328,9 @@ def test_check_dropins_fails_on_wrong_policy_wiring(view, wrong, caplog):
 def _check_core_services_with(
     permanent="dhcpv6-client ssh", runtime="dhcpv6-client ssh", running=True
 ):
-    """Runs check_core_services_not_public(); an output of None makes that
-    configuration's query fail.
+    """Runs check_core_services_not_public().
+
+    An output of None makes that configuration's query fail.
     """
     commands = []
 
@@ -399,8 +401,9 @@ GOOD_EGRESS = ("dns https", "")
 
 
 def _check_http_egress_with(permanent=GOOD_EGRESS, runtime=GOOD_EGRESS, running=True):
-    """Runs check_http_egress_blocked() with every policy reporting the given
-    (services, ports); None makes that configuration's query fail.
+    """Runs check_http_egress_blocked() with every policy reporting the given (services, ports).
+
+    None makes that configuration's query fail.
     """
     commands = []
 
