@@ -11,6 +11,7 @@ Read these before making non-trivial changes:
 * [README.md](README.md): what the tool does and how users run it.
 * [CONTRIBUTING.md](CONTRIBUTING.md): build, test, DCO sign-off.
 * [dev/MAINTENANCE.md](dev/MAINTENANCE.md): versioning and releases.
+* [dev/conventions/python.md](dev/conventions/python.md): Python conventions, such as declaring each module's public names in `__all__`.
 * [dev/design/](dev/design/): design docs; read the matching one before changing a subsystem it covers (e.g. [firewall.md](dev/design/firewall.md) for `firewall_config.py`).
 
 
@@ -46,6 +47,7 @@ Read these before making non-trivial changes:
 ## Writing a config module
 
 Each module subclasses [`BaseConfig`](src/nilrt_snac/configs/base_config.py), calls `super().__init__("<name>")`, and implements `configure(args)` and `verify(args) -> bool`.
+It lists the class in its `__all__` (see [python.md](dev/conventions/python.md)).
 Follow [sudo_config.py](src/nilrt_snac/configs/sudo_config.py) or [ntp_config.py](src/nilrt_snac/configs/ntp_config.py) as small examples.
 
 * **Name**: the name is the key users set in the `[modules]` section of `/etc/snac/snac.conf`; unknown keys are rejected.
