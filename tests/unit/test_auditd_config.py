@@ -93,7 +93,11 @@ def test_is_valid_email(email):
     assert is_valid_email(email) is True
 
 
-@pytest.mark.parametrize("email", [None, "", " ", "root", "not-an-email", "a@b@c", "a b@c.d"])
+@pytest.mark.parametrize(
+    "email",
+    [None, "", " ", "root", "not-an-email", "a@b@c", "a b@c.d", "admin@example.com\n",
+     "admin@example.com\nspace_left_action = IGNORE"],
+)
 def test_is_valid_email_invalid(email):
     assert is_valid_email(email) is False
 

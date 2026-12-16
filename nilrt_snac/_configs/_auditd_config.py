@@ -74,8 +74,9 @@ def is_valid_email(email: Optional[str]) -> bool:
     "Validates an email address."
     if not email:
         return False
-    email_regex = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+$"
-    return re.match(email_regex, email) is not None
+    # fullmatch, because "$" in re.match() also matches before a trailing newline.
+    email_regex = r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+"
+    return re.fullmatch(email_regex, email) is not None
 
 
 class _AuditdConfig(_BaseConfig):
