@@ -36,22 +36,25 @@ PYNILRT_SNAC_FILES = \
 	$(shell find nilrt_snac -name \*.py -or -name \*.txt)
 
 TEST_FILES = \
-	$(shell find tests/ -type f | git check-ignore -vn --stdin | cut -f2)
+	$(shell find tests/integration -name \*.py -or -name \*.ini)
 
 UNIT_TEST_FILES = \
 	$(shell find tests/unit -name \*.py -or -name \*.ini)
 
 SRC_FILES = \
+	src/nilrt-snac-conflicts/Makefile \
 	src/nilrt-snac-conflicts/control \
 	src/ni-wireguard-labview/ni-wireguard-labview.initd \
 	src/ni-wireguard-labview/wglv0.conf \
 	src/firewalld/services/ni-orb-rpc-server.xml \
 	src/snac.conf \
 	src/nilrt-snac \
+	src/x-niroco-static-port.ini \
 
 DIST_FILES = \
 	$(SRC_FILES) \
 	$(PYNILRT_SNAC_FILES) \
+	$(TEST_FILES) \
 	$(UNIT_TEST_FILES) \
 	LICENSE \
 	README.md \
