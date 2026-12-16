@@ -4,6 +4,7 @@ from nilrt_snac._configs._aide_config import _AIDEConfig
 from nilrt_snac._configs._auditd_config import _AuditdConfig
 from nilrt_snac._configs._base_config import _BaseConfig
 from nilrt_snac._configs._clamav_config import _ClamAVConfig
+from nilrt_snac._configs._conflicts_config import _ConflictsConfig
 from nilrt_snac._configs._console_config import _ConsoleConfig
 from nilrt_snac._configs._cryptsetup_config import _CryptSetupConfig
 from nilrt_snac._configs._faillock_config import _FaillockConfig
@@ -24,6 +25,8 @@ from nilrt_snac._configs._usbguard_config import _USBGuardConfig
 CONFIGS: List[_BaseConfig] = [
     _NTPConfig(),
     _OPKGConfig(),
+    # Before the modules that install packages, so that opkg refuses forbidden ones from then on.
+    _ConflictsConfig(),
     _WireguardConfig(),
     _CryptSetupConfig(),
     _WIFIConfig(),
