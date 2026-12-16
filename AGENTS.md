@@ -11,7 +11,8 @@ Read these before making non-trivial changes:
 * [README.md](README.md): what the tool does and how users run it.
 * [CONTRIBUTING.md](CONTRIBUTING.md): build, test, DCO sign-off.
 * [dev/MAINTENANCE.md](dev/MAINTENANCE.md): versioning and releases.
-* [dev/conventions/python.md](dev/conventions/python.md): Python conventions, such as declaring each module's public names in `__all__`.
+* [dev/conventions/python.md](dev/conventions/python.md): Python conventions, such as declaring each module's public names in `__all__`, and formatting and linting.
+* [dev/conventions/makefiles.md](dev/conventions/makefiles.md): Makefile conventions, such as indenting with tabs.
 * [dev/design/](dev/design/README.md): design docs.
   The [overview](dev/design/README.md) covers the whole SNAC configuration and links one doc per config module; read a module's doc before changing it (e.g. [firewall.md](dev/design/firewall.md) for `firewall_config.py`).
 
@@ -83,7 +84,8 @@ Follow [sudo_config.py](src/nilrt_snac/configs/sudo_config.py) or [ntp_config.py
   * `make install` also writes a minimal `nilrt_snac-<version>.dist-info/METADATA` next to the package, so that `importlib.metadata` finds the version on the target.
 * [pyproject.toml](pyproject.toml) lets developers install the package into a virtual environment with `pip install -e .`, for tools such as linters; see [CONTRIBUTING.md](CONTRIBUTING.md).
   Don't add a console script to it: the tool must never run on a development machine.
-* No linter or formatter is configured. Match the surrounding code: 4-space indents, type hints, lines up to about 100 columns, Google-style docstrings.
+* `make lint` must pass: it checks all Python code against the pinned NI Python styleguide (see [python.md](dev/conventions/python.md#formatting-and-linting)), and `make format` fixes the formatting.
+  Indent Python with 4 spaces and Makefiles with tabs ([.editorconfig](.editorconfig) sets both), and use type hints, as the surrounding code does.
 * The source holds no version: it comes from the git tags.
   Read it with `importlib.metadata.version("nilrt-snac")`, and don't add tags; maintainers do that at release time.
 
@@ -93,6 +95,7 @@ Follow [sudo_config.py](src/nilrt_snac/configs/sudo_config.py) or [ntp_config.py
 ```bash
 make all                                  # builds the conflicts IPK; needs `ar` (binutils)
 make check                                # runs the unit tests; safe on any system
+make lint                                 # checks the Python code; needs `pip install --group lint`
 make install DESTDIR=/tmp/nilrt-snac      # stage an install, as CI does
 make uninstall DESTDIR=/tmp/nilrt-snac    # CI fails if this leaves any file
 make dist
