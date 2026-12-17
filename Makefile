@@ -38,6 +38,11 @@ PYNILRT_SNAC_FILES = \
 TEST_FILES = \
 	$(shell find tests/integration -name \*.py -or -name \*.ini)
 
+# The system test harnesses. NI's acceptance tests run remote-test-firewall.sh on the
+# target, from the installed tree.
+SYSTEM_TEST_FILES = \
+	$(shell find tests/system -name \*.py -or -name \*.sh -or -name \*.conf)
+
 UNIT_TEST_FILES = \
 	$(shell find tests/unit -name \*.py -or -name \*.ini)
 
@@ -55,6 +60,7 @@ DIST_FILES = \
 	$(SRC_FILES) \
 	$(PYNILRT_SNAC_FILES) \
 	$(TEST_FILES) \
+	$(SYSTEM_TEST_FILES) \
 	$(UNIT_TEST_FILES) \
 	LICENSE \
 	README.md \
@@ -133,8 +139,8 @@ install : all mkinstalldirs $(DIST_FILES)
 		install -D "$${pyfile}" "$(DESTDIR)$(libdir)/$(PACKAGE)/$${pyfile}"; \
 	done
 
-	# integration tests
-	for file in $(TEST_FILES); do \
+	# integration and system tests
+	for file in $(TEST_FILES) $(SYSTEM_TEST_FILES); do \
 		install -D "$${file}" "$(DESTDIR)$(libdir)/$(PACKAGE)/$${file}"; \
 	done
 
