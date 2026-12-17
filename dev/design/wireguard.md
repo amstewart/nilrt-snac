@@ -46,7 +46,7 @@ The init script describes `wglv0` as the interface that encrypts LabVIEW communi
    * writes it to `wglv0.privatekey`, and its `wg pubkey` to `wglv0.publickey`, both with mode 0600.
 
    Using the inline key keeps the `PostUp` hook from replacing it with another (#94).
-   The keys are handled with `subprocess.run()`, not `run_with_logging()`, so that they reach neither the console nor the audit log.
+   `wg genkey` and `wg pubkey` run with `subprocess.run()`, not `run_with_logging()`, so that their output isn't echoed to the console or the audit log.
 4. Saves the files.
 5. Registers the init script with `update-rc.d ni-wireguard-labview start 03 3 4 5 . stop 05 0 6 .`, and restarts it.
 
