@@ -128,7 +128,7 @@ Each module subclasses `BaseConfig` in [`base_config.py`](../../src/nilrt_snac/c
 * **Audited.**
   Most state-changing commands run through `run_with_logging()` in [`log.py`](../../src/nilrt_snac/log.py), so their output reaches the console and the audit log.
   The exceptions are `opkg update`, whose output is discarded; the AIDE baseline rebuild, which runs in the background (see [aide.md](aide.md)); and commands that handle secrets, such as WireGuard key generation, so that the secrets reach neither.
-  `ConfigFile.save()` logs the contents of each file it saves at debug level, except files that may contain secrets, such as the [auditd](auditd.md) email script (#103).
+  `ConfigFile.save()` logs the contents of each file it saves at debug level, unless the module passes `log_contents=False`; only the [auditd](auditd.md) email script, which may contain the SMTP password, does so (#103).
 
 ### `verify(args) -> bool`
 
