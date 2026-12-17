@@ -187,14 +187,16 @@ usbguard = enabled
 
 ## Install layout
 
-The [Makefile](../../Makefile) installs files directly; there is no Python packaging.
+The [Makefile](../../Makefile) installs files directly; [pyproject.toml](../../pyproject.toml) is only for developer installs.
 `prefix` defaults to `/usr/local`.
 
 | Path | Mode | Content |
 |---|---|---|
 | `$(sbindir)/nilrt-snac` | 0755 | [nilrt-snac.sh](../../src/nilrt-snac.sh), a bash wrapper that runs `python3 -P -B -m nilrt_snac` with `$(libdir)/nilrt-snac` on `PYTHONPATH` |
 | `$(libdir)/nilrt-snac/nilrt_snac/` | | The Python package |
-| `$(libdir)/nilrt-snac/tests/integration/` | | The integration tests, so they can run on a target (`make installcheck`); the unit and system tests aren't installed (#109) |
+| `$(libdir)/nilrt-snac/nilrt_snac-<version>.dist-info/` | | Minimal package metadata, so that `importlib.metadata` finds the version |
+| `$(libdir)/nilrt-snac/tests/integration/` | | The integration tests, so they can run on a target (`make installcheck`) |
+| `$(libdir)/nilrt-snac/tests/system/` | | The system test harnesses; NI's acceptance tests run `remote-test-firewall.sh` from here (#117) |
 | `$(datarootdir)/nilrt-snac/nilrt-snac-conflicts.ipk` | 0644 | The [conflicts meta-IPK](#the-nilrt-snac-conflicts-meta-ipk) |
 | `$(docdir)/nilrt-snac/` | 0444 | `LICENSE`, `README.md` and `snac.conf.example` |
 | `/etc/wireguard/wglv0.conf` | 0660 | The `wglv0` interface (see [wireguard.md](wireguard.md)) |
@@ -326,5 +328,6 @@ Each module doc has its own table.
 | 2026-12-16 | Drop "no password" from the reboot notice (#108) | Unreleased |
 | 2026-12-16 | A dry run skips `opkg update` and the audit log (#106) | Unreleased |
 | 2026-12-16 | Check for root before opening the audit log (#105) | Unreleased |
-| 2026-12-16 | `make install` installs only the integration tests; the source tarball ships the unit and integration tests, but not `tests/system` (#109) | Unreleased |
+| 2026-12-16 | The source tarball installs the same files as a git checkout; `make install` doesn't install the unit tests, which run from the source tree (#109) | Unreleased |
+| 2026-12-17 | `make install` installs `tests/system` again, for NI's acceptance tests (#117) | Unreleased |
 | 2026-12-16 | A `#` after whitespace starts an inline comment in `snac.conf` (c76110a) | Unreleased |
