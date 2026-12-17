@@ -39,6 +39,7 @@ Read these before making non-trivial changes:
 * [tests/unit/](tests/unit/): pytest suite of pure Python logic, run from the source tree on any system by `make check` and by CI.
 * [tests/integration/](tests/integration/): pytest suite, installed alongside the package so it can run on a target.
 * [tests/system/](tests/system/): manual harnesses (a firewalld network-namespace test, a Windows-host WireGuard fixture). Not run by CI.
+  `make install` installs them, because NI's acceptance tests run `remote-test-firewall.sh` on the target, from the installed tree.
   See [Choosing a test suite](#choosing-a-test-suite).
 
 
@@ -72,6 +73,7 @@ Follow [_sudo_config.py](nilrt_snac/_configs/_sudo_config.py) or [_ntp_config.py
   * New `.py` and `.ini` files under `tests/unit/` are added to `make dist` automatically.
   * New `.py` and `.ini` files under `tests/integration/` are added to `make dist` and `make install` automatically.
     Other file types there need a Makefile change.
+  * New `.py`, `.sh` and `.conf` files under `tests/system/` are added to `make dist` and `make install` automatically.
   * New files under `src/` must be added to `SRC_FILES` and to the `install`, `mkinstalldirs` and `uninstall` targets.
 * No linter or formatter is configured. Match the surrounding code: 4-space indents, type hints, lines up to about 100 columns, Google-style docstrings.
 * Don't bump `__version__` or add tags; maintainers do that at release time.
